@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#17142d">
-<title>细胞特攻队 V1.02</title>
+<title>细胞特攻队 V1.03</title>
 <style>
 :root{--ink:#f8f7ff;--muted:#c7c3df;--gold:#ffe17b;--pink:#ff78ae;--cyan:#7deaff}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17142d;color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC",sans-serif;touch-action:none}
@@ -75,11 +75,11 @@ canvas{display:block;width:100vw;height:100dvh;background:#211b3d}
 <body>
 <canvas id="game"></canvas>
 <div class="hud">
- <div class="pill">🧬 <strong>细胞特攻队</strong><div>等级 <b id="lv">1</b> · 波次 <b id="wave">1</b></div><div class="bar"><i id="xpbar"></i></div></div>
+ <div class="pill">🧬 <strong>细胞特攻队</strong><div>等级 <b id="lv">1</b> · 波次 <b id="wave">1</b></div><div class="bar"><i id="xpbar"></i></div><div style="font-size:10px;color:#ffe7a0;margin-top:2px">能量 <span id="xpcount">0/5</span></div></div>
  <div class="pill">❤️ <strong id="hp">100</strong><div>⭐ 得分 <b id="score">0</b></div></div>
  <div class="pill">⏱ <strong id="clock">0:00</strong><div>🏆 最佳 <b id="best">0</b></div></div>
 </div>
-<div id="tip">拖动左侧摇杆移动 · 自动瞄准攻击</div>
+<div id="tip">收集黄色能量球升级：达到进度条目标后选择一项进化</div>
 <button id="pause" class="hidden">Ⅱ 暂停</button>
 <div class="bottom">
  <div class="joy" id="joy"><div class="stick" id="stick"></div></div>
@@ -87,12 +87,12 @@ canvas{display:block;width:100vw;height:100dvh;background:#211b3d}
 </div>
 <div class="toast" id="toast"></div>
 <div class="overlay" id="start"><div class="panel">
- <div class="logo">🧬</div><h1>细胞特攻队</h1><div style="color:#ffe18a;font-weight:900">ARCADE SURVIVOR · V1.02</div>
+ <div class="logo">🧬</div><h1>细胞特攻队</h1><div style="color:#ffe18a;font-weight:900">ARCADE SURVIVOR · V1.03</div>
  <p class="sub">微观世界正在遭到病毒入侵！<br>操控你的细胞，收集能量、解锁技能，撑过病毒狂潮，挑战最终 Boss！</p>
  <div class="badges"><span class="badge">🎮 3–5分钟一局</span><span class="badge">📱 手机触屏</span><span class="badge">✨ 随机升级</span></div>
  <p class="sub">操作：左侧移动 · 自动攻击 · 冲刺躲避 · 能量爆发清场</p>
  <button class="btn" id="startBtn">开始战斗 ▶</button>
- <div class="sub" style="font-size:11px;margin-bottom:0">横竖屏自动适配 · 单机试玩 · 最高分保存在本设备浏览器</div>
+ <div class="sub" style="font-size:11px;margin-bottom:0">V1.03升级修复 · 横竖屏适配 · 单机试玩</div>
  </div></div>
 <div class="overlay hidden" id="upgrade"><div class="panel"><div class="logo">✨</div><h1>细胞进化！</h1><p class="sub">选一个强化，打造你的战斗流派。</p><div class="cards" id="choices"></div></div></div>
 <div class="overlay hidden" id="pausePanel"><div class="panel"><div class="logo">⏸️</div><h1>暂停一下</h1><p class="sub">休息好再继续战斗！</p><button class="btn" id="resume">继续战斗</button><button class="btn small" id="quit">结束本局</button></div></div>
@@ -110,7 +110,7 @@ function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c
 addEventListener('resize',resize);resize();
 function hud(){$('lv').textContent=level;$('wave').textContent=wave;$('hp').textContent=Math.max(0,Math.ceil(hp));$('score').textContent=score;$('clock').textContent=Math.floor(elapsed/60)+':'+String(Math.floor(elapsed%60)).padStart(2,'0');$('xpbar').style.width=(xp/nextXp*100)+'%'}
 function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.opacity=0,1000)}
-function reset(){elapsed=0;score=0;hp=100;level=1;xp=0;nextXp=7;wave=1;stats={speed:2.7,damage:1,rate:520,shots:1,magnet:105,burstPower:1};enemies=[];bullets=[];orbs=[];particles=[];texts=[];boss=null;spawnTimer=0;fireTimer=0;dashCD=0;burstCD=0;invuln=0;player={x:W/2,y:H/2,r:17};hud()}
+function reset(){elapsed=0;score=0;hp=100;level=1;xp=0;nextXp=5;wave=1;stats={speed:2.7,damage:1,rate:520,shots:1,magnet:105,burstPower:1};enemies=[];bullets=[];orbs=[];particles=[];texts=[];boss=null;spawnTimer=0;fireTimer=0;dashCD=0;burstCD=0;invuln=0;player={x:W/2,y:H/2,r:17};hud()}
 function rand(a,b){return a+Math.random()*(b-a)}
 function addText(x,y,t,c='#fff'){texts.push({x,y,t,c,life:48})}
 function spawnEnemy(){let a=rand(0,Math.PI*2),dist=Math.max(W,H)*.62,x=player.x+Math.cos(a)*dist,y=player.y+Math.sin(a)*dist;let r=Math.random(),type=r<.57?'germ':r<.84?'runner':'tank';let e={x,y,type,hit:0};if(type==='germ')Object.assign(e,{r:12,hp:2+wave*.15,speed:rand(.75,1.05)+wave*.025,color:'#7de0a5',value:10});if(type==='runner')Object.assign(e,{r:9,hp:1.5+wave*.1,speed:1.55+wave*.025,color:'#ffcf70',value:15});if(type==='tank')Object.assign(e,{r:19,hp:6+wave*.55,speed:.48+wave*.012,color:'#b58aff',value:25});enemies.push(e)}
@@ -129,10 +129,20 @@ const upgrades=[
  {icon:'🌟',name:'能量核心',desc:'能量爆发伤害提升',apply:()=>stats.burstPower+=.55}
 ];
 function levelUp(){state='upgrade';$('upgrade').classList.remove('hidden');let pool=[...upgrades].sort(()=>Math.random()-.5).slice(0,3);$('choices').innerHTML='';pool.forEach(o=>{let b=document.createElement('button');b.className='choice';b.innerHTML=`<div class="ico">${o.icon}</div><div><b>${o.name}</b><span>${o.desc}</span></div>`;b.onclick=()=>{o.apply();$('upgrade').classList.add('hidden');state='play';toast('进化完成！');hud();last=performance.now();requestAnimationFrame(loop)};$('choices').appendChild(b)})}
-function addXP(n){xp+=n;while(xp>=nextXp){xp-=nextXp;level++;nextXp=Math.ceil(nextXp*1.22);levelUp();break}}
+function addXP(n){
+ xp+=n;
+ if(xp>=nextXp){
+   xp-=nextXp;
+   level++;
+   nextXp=Math.ceil(nextXp*1.18);
+   levelUp();
+   return true;
+ }
+ return false;
+}
 function makeBoss(){boss={x:W/2,y:-55,r:34,hp:100+wave*15,max:100+wave*15,speed:.55+wave*.015,attack:0};toast('⚠️ 巨型病毒来袭！')}
 function end(win){state='end';$('pause').classList.add('hidden');$('end').classList.remove('hidden');$('endIcon').textContent=win?'🏆':'💫';$('endTitle').textContent=win?'Boss 击败！你拯救了细胞世界！':'细胞能量耗尽';$('endText').textContent=`本局得分 ${score} · 达到等级 ${level} · 生存 ${Math.floor(elapsed)} 秒`;let old=best;if(score>best){best=score;localStorage.setItem('cellwars_best',best);$('best').textContent=best} $('resultBadges').innerHTML=`<span class="badge">⭐ ${score} 分</span><span class="badge">🧬 LV.${level}</span><span class="badge">${score>old?'🎉 新纪录！':'🏆 最佳 '+best}</span>`}
-function start(){reset();state='play';$('start').classList.add('hidden');$('end').classList.add('hidden');$('pause').classList.remove('hidden');$('tip').textContent='拖动摇杆躲避敌人 · 自动攻击 · 能量球可升级';last=performance.now();requestAnimationFrame(loop)}
+function start(){reset();state='play';$('start').classList.add('hidden');$('end').classList.add('hidden');$('pause').classList.remove('hidden');$('tip').textContent='收集黄色能量球升级 · 满格后选择技能 · 自动攻击';last=performance.now();requestAnimationFrame(loop)}
 $('startBtn').onclick=start;$('again').onclick=start;$('home').onclick=()=>{state='menu';$('end').classList.add('hidden');$('start').classList.remove('hidden');$('pause').classList.add('hidden')};
 function pause(){if(state!=='play')return;state='pause';$('pausePanel').classList.remove('hidden')}
 $('pause').onclick=pause;$('resume').onclick=()=>{$('pausePanel').classList.add('hidden');state='play';last=performance.now();requestAnimationFrame(loop)};$('quit').onclick=()=>{state='end';$('pausePanel').classList.add('hidden');end(false)};
@@ -149,7 +159,17 @@ if(boss){let a=Math.atan2(player.y-boss.y,player.x-boss.x),d=Math.hypot(player.x
 for(const b of bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.enemy){if(Math.hypot(player.x-b.x,player.y-b.y)<player.r+b.r&&!invuln){hp-=8;b.life=0}}else{for(const e of enemies){if(Math.hypot(e.x-b.x,e.y-b.y)<e.r+b.r){e.hp-=stats.damage;b.life=0;e.hit=5;break}}if(boss&&Math.hypot(boss.x-b.x,boss.y-b.y)<boss.r+b.r){boss.hp-=stats.damage;b.life=0}}}
 bullets=bullets.filter(b=>b.life>0);let remain=[];for(const e of enemies){if(e.hp<=0){score+=e.value;orbs.push({x:e.x,y:e.y,got:false});addText(e.x,e.y-12,'+'+e.value,'#ffe17b');for(let i=0;i<5;i++)particles.push({x:e.x,y:e.y,vx:rand(-3,3),vy:rand(-3,3),life:20,color:e.color})}else remain.push(e)}enemies=remain;
 if(boss&&boss.hp<=0){score+=500;end(true);return}
-for(const o of orbs){let d=Math.hypot(player.x-o.x,player.y-o.y);if(d<stats.magnet){o.x+=(player.x-o.x)*.09;o.y+=(player.y-o.y)*.09}if(d<player.r+o.r){o.got=true;addXP(1);score+=2}}orbs=orbs.filter(o=>!o.got);
+let leveledThisFrame=false;
+for(const o of orbs){
+ let d=Math.hypot(player.x-o.x,player.y-o.y);
+ if(d<stats.magnet){o.x+=(player.x-o.x)*.12;o.y+=(player.y-o.y)*.12}
+ if(d<player.r+o.r+4){
+   o.got=true;score+=2;
+   if(addXP(1)){leveledThisFrame=true;toast('✨ 升级啦！选择一项进化');}
+ }
+}
+orbs=orbs.filter(o=>!o.got);
+if(leveledThisFrame){hud();draw();return;}
 for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}particles=particles.filter(p=>p.life>0);for(const t of texts){t.y-=.5*dt;t.life-=dt}texts=texts.filter(t=>t.life>0);
 if(hp<=0){end(false);return}hud();draw();requestAnimationFrame(loop)}
 // joystick: pointer events work for touch and mouse
