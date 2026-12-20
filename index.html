@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#17142d">
-<title>细胞特攻队 V1.01</title>
+<title>细胞特攻队 V1.02</title>
 <style>
 :root{--ink:#f8f7ff;--muted:#c7c3df;--gold:#ffe17b;--pink:#ff78ae;--cyan:#7deaff}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17142d;color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC",sans-serif;touch-action:none}
@@ -31,6 +31,45 @@ canvas{display:block;width:100vw;height:100dvh;background:#211b3d}
 #pause{position:fixed;right:12px;top:72px;z-index:3;border:1px solid #ffffff40;border-radius:12px;background:#17142ddd;color:white;padding:7px 10px}
 .toast{position:fixed;left:50%;top:27%;transform:translate(-50%,-50%);background:#17142de8;border:1px solid #ffffff40;border-radius:20px;padding:10px 16px;font-weight:800;z-index:4;pointer-events:none;opacity:0;transition:opacity .2s}
 @media(min-width:760px){.bottom{max-width:720px;left:50%;right:auto;width:calc(100% - 32px);transform:translateX(-50%)}.joy{width:125px;height:125px}.stick{left:37px;top:37px}}
+
+/* V1.02 responsive portrait / landscape layout */
+@media (orientation: portrait) {
+  .hud { left: 8px; right: 8px; gap: 5px; }
+  .pill { padding: 6px 8px; font-size: 11px; }
+  .pill strong { font-size: 14px; }
+  #tip { top: 78px; max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis; }
+  .bottom { left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); }
+}
+@media (orientation: landscape) {
+  .hud { left: 12px; right: 12px; gap: 8px; }
+  .pill { padding: 5px 10px; font-size: 11px; }
+  .pill strong { font-size: 14px; }
+  .bar { height: 5px; }
+  #tip { top: 55px; font-size: 10px; padding: 5px 10px; }
+  #pause { top: 54px; right: 12px; padding: 5px 9px; font-size: 11px; }
+  .bottom {
+    left: 16px; right: 16px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 7px);
+    align-items: end;
+  }
+  .joy { width: 88px; height: 88px; }
+  .stick { width: 38px; height: 38px; left: 23px; top: 23px; }
+  .action { width: 56px; height: 56px; font-size: 11px; }
+  .action.alt { width: 47px; height: 47px; font-size: 10px; }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  .hud { top: 4px; }
+  .pill { padding: 3px 7px; font-size: 10px; }
+  .pill strong { font-size: 12px; }
+  #tip { top: 43px; }
+  #pause { top: 43px; }
+  .joy { width: 76px; height: 76px; }
+  .stick { width: 34px; height: 34px; left: 19px; top: 19px; }
+  .action { width: 49px; height: 49px; }
+  .action.alt { width: 42px; height: 42px; }
+  .bottom { bottom: calc(env(safe-area-inset-bottom, 0px) + 4px); }
+}
+
 </style>
 </head>
 <body>
@@ -48,12 +87,12 @@ canvas{display:block;width:100vw;height:100dvh;background:#211b3d}
 </div>
 <div class="toast" id="toast"></div>
 <div class="overlay" id="start"><div class="panel">
- <div class="logo">🧬</div><h1>细胞特攻队</h1><div style="color:#ffe18a;font-weight:900">ARCADE SURVIVOR · V1.01</div>
+ <div class="logo">🧬</div><h1>细胞特攻队</h1><div style="color:#ffe18a;font-weight:900">ARCADE SURVIVOR · V1.02</div>
  <p class="sub">微观世界正在遭到病毒入侵！<br>操控你的细胞，收集能量、解锁技能，撑过病毒狂潮，挑战最终 Boss！</p>
  <div class="badges"><span class="badge">🎮 3–5分钟一局</span><span class="badge">📱 手机触屏</span><span class="badge">✨ 随机升级</span></div>
  <p class="sub">操作：左侧移动 · 自动攻击 · 冲刺躲避 · 能量爆发清场</p>
  <button class="btn" id="startBtn">开始战斗 ▶</button>
- <div class="sub" style="font-size:11px;margin-bottom:0">单机试玩 · 最高分保存在本设备浏览器</div>
+ <div class="sub" style="font-size:11px;margin-bottom:0">横竖屏自动适配 · 单机试玩 · 最高分保存在本设备浏览器</div>
  </div></div>
 <div class="overlay hidden" id="upgrade"><div class="panel"><div class="logo">✨</div><h1>细胞进化！</h1><p class="sub">选一个强化，打造你的战斗流派。</p><div class="cards" id="choices"></div></div></div>
 <div class="overlay hidden" id="pausePanel"><div class="panel"><div class="logo">⏸️</div><h1>暂停一下</h1><p class="sub">休息好再继续战斗！</p><button class="btn" id="resume">继续战斗</button><button class="btn small" id="quit">结束本局</button></div></div>
