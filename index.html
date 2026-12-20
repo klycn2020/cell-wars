@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#17142d">
-<title>细胞特攻队 V1.04</title>
+<title>细胞特攻队 V1.05</title>
 <style>
 :root{--ink:#f8f7ff;--muted:#c7c3df;--gold:#ffe17b;--pink:#ff78ae;--cyan:#7deaff}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17142d;color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC",sans-serif;touch-action:none}
@@ -87,12 +87,12 @@ canvas{display:block;width:100vw;height:100dvh;background:#211b3d}
 </div>
 <div class="toast" id="toast"></div>
 <div class="overlay" id="start"><div class="panel">
- <div class="logo">🧬</div><h1>细胞特攻队</h1><div style="color:#ffe18a;font-weight:900">ARCADE SURVIVOR · V1.04</div>
- <p class="sub">微观世界正在遭到病毒入侵！<br>操控你的细胞，收集能量、解锁技能，撑过病毒狂潮，挑战最终 Boss！</p>
- <div class="badges"><span class="badge">🎮 3–5分钟一局</span><span class="badge">📱 手机触屏</span><span class="badge">✨ 随机升级</span></div>
+ <div class="logo">🧬</div><h1>细胞特攻队</h1><div style="color:#ffe18a;font-weight:900">ARCADE SURVIVOR · V1.05</div>
+ <p class="sub">微观世界正在遭到病毒入侵！<br>闯过七个回合，收集能量、解锁技能，在第七回合挑战最终 Boss！</p>
+ <div class="badges"><span class="badge">🎮 七回合挑战</span><span class="badge">📱 手机触屏</span><span class="badge">✨ 随机升级</span></div>
  <p class="sub">操作：左侧移动 · 自动攻击 · 冲刺躲避 · 能量爆发清场</p>
  <button class="btn" id="startBtn">开始战斗 ▶</button>
- <div class="sub" style="font-size:11px;margin-bottom:0">V1.04能量拾取修复 · 无限冲刺 · 横竖屏适配</div>
+ <div class="sub" style="font-size:11px;margin-bottom:0">V1.05七回合挑战 · 敌人强化 · 连发进化 · 无限冲刺</div>
  </div></div>
 <div class="overlay hidden" id="upgrade"><div class="panel"><div class="logo">✨</div><h1>细胞进化！</h1><p class="sub">选一个强化，打造你的战斗流派。</p><div class="cards" id="choices"></div></div></div>
 <div class="overlay hidden" id="pausePanel"><div class="panel"><div class="logo">⏸️</div><h1>暂停一下</h1><p class="sub">休息好再继续战斗！</p><button class="btn" id="resume">继续战斗</button><button class="btn small" id="quit">结束本局</button></div></div>
@@ -113,7 +113,7 @@ function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeo
 function reset(){elapsed=0;score=0;hp=100;level=1;xp=0;nextXp=5;wave=1;stats={speed:2.7,damage:1,rate:520,shots:1,magnet:105,burstPower:1};enemies=[];bullets=[];orbs=[];particles=[];texts=[];boss=null;spawnTimer=0;fireTimer=0;dashCD=0;burstCD=0;invuln=0;player={x:W/2,y:H/2,r:17};hud()}
 function rand(a,b){return a+Math.random()*(b-a)}
 function addText(x,y,t,c='#fff'){texts.push({x,y,t,c,life:48})}
-function spawnEnemy(){let a=rand(0,Math.PI*2),dist=Math.max(W,H)*.62,x=player.x+Math.cos(a)*dist,y=player.y+Math.sin(a)*dist;let r=Math.random(),type=r<.57?'germ':r<.84?'runner':'tank';let e={x,y,type,hit:0};if(type==='germ')Object.assign(e,{r:12,hp:2+wave*.15,speed:rand(.75,1.05)+wave*.025,color:'#7de0a5',value:10});if(type==='runner')Object.assign(e,{r:9,hp:1.5+wave*.1,speed:1.55+wave*.025,color:'#ffcf70',value:15});if(type==='tank')Object.assign(e,{r:19,hp:6+wave*.55,speed:.48+wave*.012,color:'#b58aff',value:25});enemies.push(e)}
+function spawnEnemy(){let a=rand(0,Math.PI*2),dist=Math.max(W,H)*.62,x=player.x+Math.cos(a)*dist,y=player.y+Math.sin(a)*dist;let r=Math.random(),type=r<.57?'germ':r<.84?'runner':'tank';let e={x,y,type,hit:0};if(type==='germ')Object.assign(e,{r:12,hp:2.5+wave*.85,speed:rand(.75,1.05)+wave*.025,color:'#7de0a5',value:10});if(type==='runner')Object.assign(e,{r:9,hp:2+wave*.55,speed:1.55+wave*.025,color:'#ffcf70',value:15});if(type==='tank')Object.assign(e,{r:19,hp:7+wave*1.65,speed:.48+wave*.012,color:'#b58aff',value:25});enemies.push(e)}
 function nearest(){let t=null,bd=Infinity;for(const e of enemies){let d=(e.x-player.x)**2+(e.y-player.y)**2;if(d<bd){bd=d;t=e}}if(boss){let d=(boss.x-player.x)**2+(boss.y-player.y)**2;if(d<bd)t=boss}return t}
 function shoot(){let t=nearest();if(!t)return;let a=Math.atan2(t.y-player.y,t.x-player.x);for(let i=0;i<stats.shots;i++){let ang=a+(i-(stats.shots-1)/2)*.18;bullets.push({x:player.x,y:player.y,vx:Math.cos(ang)*6.3,vy:Math.sin(ang)*6.3,r:5,life:65})}}
 function burst(){if(state!=='play'||burstCD>0)return;burstCD=8;let radius=155;for(const e of enemies){if(Math.hypot(e.x-player.x,e.y-player.y)<radius){e.hp-=7*stats.burstPower;e.hit=7}}if(boss&&Math.hypot(boss.x-player.x,boss.y-player.y)<radius+35)boss.hp-=12*stats.burstPower;for(let i=0;i<38;i++){let a=i/38*Math.PI*2;particles.push({x:player.x,y:player.y,vx:Math.cos(a)*rand(2,5),vy:Math.sin(a)*rand(2,5),life:24,color:'#7deaff'})}addText(player.x,player.y-35,'能量爆发！','#8ff1ff')}
@@ -121,6 +121,7 @@ function dash(){if(state!=='play')return;let vx=joy.x,vy=joy.y;if(!vx&&!vy){let 
 $('burst').onclick=burst;$('dash').onclick=dash;
 const upgrades=[
  {icon:'⚡',name:'高速分裂',desc:'攻击速度提升 22%',apply:()=>stats.rate*=.78},
+ {icon:'🔫',name:'DNA机关连发',desc:'连续快速发射能量弹，射速大幅提升',apply:()=>stats.rate=Math.max(110,stats.rate*.62)},
  {icon:'💥',name:'强化弹芯',desc:'能量弹伤害 +1',apply:()=>stats.damage++},
  {icon:'🧬',name:'双重 DNA',desc:'额外发射一颗能量弹',apply:()=>stats.shots=Math.min(4,stats.shots+1)},
  {icon:'💚',name:'再生细胞膜',desc:'立即恢复 35 点生命',apply:()=>hp=Math.min(100,hp+35)},
@@ -140,7 +141,7 @@ function addXP(n){
  }
  return false;
 }
-function makeBoss(){boss={x:W/2,y:-55,r:34,hp:100+wave*15,max:100+wave*15,speed:.55+wave*.015,attack:0};toast('⚠️ 巨型病毒来袭！')}
+function makeBoss(){boss={x:W/2,y:-55,r:34,hp:100+wave*15,max:100+wave*15,speed:.55+wave*.015,attack:0};toast('⚠️ 第七回合：最终 Boss 来袭！')}
 function end(win){state='end';$('pause').classList.add('hidden');$('end').classList.remove('hidden');$('endIcon').textContent=win?'🏆':'💫';$('endTitle').textContent=win?'Boss 击败！你拯救了细胞世界！':'细胞能量耗尽';$('endText').textContent=`本局得分 ${score} · 达到等级 ${level} · 生存 ${Math.floor(elapsed)} 秒`;let old=best;if(score>best){best=score;localStorage.setItem('cellwars_best',best);$('best').textContent=best} $('resultBadges').innerHTML=`<span class="badge">⭐ ${score} 分</span><span class="badge">🧬 LV.${level}</span><span class="badge">${score>old?'🎉 新纪录！':'🏆 最佳 '+best}</span>`}
 function start(){reset();state='play';$('start').classList.add('hidden');$('end').classList.add('hidden');$('pause').classList.remove('hidden');$('tip').textContent='收集黄色能量球升级 · 满格后选择技能 · 自动攻击';last=performance.now();requestAnimationFrame(loop)}
 $('startBtn').onclick=start;$('again').onclick=start;$('home').onclick=()=>{state='menu';$('end').classList.add('hidden');$('start').classList.remove('hidden');$('pause').classList.add('hidden')};
@@ -152,8 +153,8 @@ function draw(){drawBg();for(const o of orbs)blob(o.x,o.y,5,'#ffe17b',false);for
 function loop(now){if(state!=='play')return;let dt=Math.min((now-last)/16.67,2);last=now;let sec=dt/60;elapsed+=sec;burstCD=Math.max(0,burstCD-sec);invuln=Math.max(0,invuln-sec);
 let vx=joy.x,vy=joy.y;if(keys.ArrowLeft||keys.a)vx=-1;if(keys.ArrowRight||keys.d)vx=1;if(keys.ArrowUp||keys.w)vy=-1;if(keys.ArrowDown||keys.s)vy=1;let m=Math.hypot(vx,vy)||1;player.x=Math.max(18,Math.min(W-18,player.x+vx/m*stats.speed*dt));player.y=Math.max(65,Math.min(H-24,player.y+vy/m*stats.speed*dt));
 fireTimer-=dt*16.67;if(fireTimer<=0){shoot();fireTimer=stats.rate}spawnTimer-=dt;if(spawnTimer<=0&&!boss){spawnEnemy();spawnTimer=Math.max(17,53-elapsed*.25)}
-let newWave=Math.floor(elapsed/25)+1;if(newWave!==wave){wave=newWave;toast('第 '+wave+' 波病毒来袭！')}
-if(elapsed>=95&&!boss)makeBoss();
+let newWave=Math.min(7,Math.floor(elapsed/15)+1);if(newWave!==wave){wave=newWave;toast('第 '+wave+' 回合：敌人变强了！')}
+if(wave>=7&&!boss)makeBoss();
 for(const e of enemies){let a=Math.atan2(player.y-e.y,player.x-e.x),d=Math.hypot(player.x-e.x,player.y-e.y);e.x+=Math.cos(a)*e.speed*dt;e.y+=Math.sin(a)*e.speed*dt;if(d<e.r+player.r&&!invuln){hp-=.28*dt;e.x-=Math.cos(a)*1.5*dt;e.y-=Math.sin(a)*1.5*dt}e.hit=Math.max(0,e.hit-dt)}
 if(boss){let a=Math.atan2(player.y-boss.y,player.x-boss.x),d=Math.hypot(player.x-boss.x,player.y-boss.y);boss.x+=Math.cos(a)*boss.speed*dt;boss.y+=Math.sin(a)*boss.speed*dt;if(d<boss.r+player.r&&!invuln)hp-=.42*dt;boss.attack-=dt;if(boss.attack<=0){boss.attack=2.6;for(let i=0;i<8;i++){let a=i*Math.PI/4;bullets.push({x:boss.x,y:boss.y,vx:Math.cos(a)*2.5,vy:Math.sin(a)*2.5,r:6,life:85,enemy:true})}}}
 for(const b of bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.enemy){if(Math.hypot(player.x-b.x,player.y-b.y)<player.r+b.r&&!invuln){hp-=8;b.life=0}}else{for(const e of enemies){if(Math.hypot(e.x-b.x,e.y-b.y)<e.r+b.r){e.hp-=stats.damage;b.life=0;e.hit=5;break}}if(boss&&Math.hypot(boss.x-b.x,boss.y-b.y)<boss.r+b.r){boss.hp-=stats.damage;b.life=0}}}
