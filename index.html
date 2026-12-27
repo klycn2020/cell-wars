@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#17132d"><title>细胞特攻队 3D V2.05</title>
+<meta name="theme-color" content="#17132d"><title>细胞特攻队 3D V2.06</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17132d;color:#fff;font-family:system-ui,-apple-system,"PingFang SC",sans-serif;touch-action:none}
 #scene{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -47,14 +47,14 @@
  <div class="actions"><button class="act dash" id="dash">⚡<br><small>冲刺 2s</small></button><button class="act" id="burst">💥<br><small>爆发 4s</small></button></div>
 </div>
 <div class="overlay" id="home"><div class="panel">
- <div class="logo">🧬</div><h1>细胞特攻队 3D</h1><div style="color:#ffe18a;font-weight:900">CELL WARS · V2.05</div>
+ <div class="logo">🧬</div><h1>细胞特攻队 3D</h1><div style="color:#ffe18a;font-weight:900">CELL WARS · V2.06</div>
  <p class="sub">欢迎来到立体微观战场！选择关卡，操控细胞，收集能量并完成挑战。</p>
  <div class="levels">
   <button class="level" data-level="1"><span class="emoji">🩸</span><span><b>第一关：血液战场</b><small>7回合 · 第7回合 Boss</small></span></button>
   <button class="level" data-level="2"><span class="emoji">🫧</span><span><b>第二关：肠道迷宫</b><small>9回合 · 第9回合精英细胞</small></span></button>
   <button class="level" data-level="3"><span class="emoji">🧫</span><span><b>第三关：肠道核心</b><small>12回合 · 第12回合多重黏液 Boss</small></span></button>
  </div>
- <p class="sub">V2.05黏液追踪瞄准 · Boss血量强化 · 扩大版3D战场 · 黏液追踪瞄准 · Boss强化 · 手机横竖屏自适应</p><p style="margin:8px 0 0;color:#ffe18a;font-size:12px;font-weight:800;letter-spacing:1px">制作者：刘家佑</p>
+ <p class="sub">V2.06黏液定点瞄准 · Boss定点投掷 · 扩大版3D战场 · 黏液定点瞄准 · Boss定点投掷 · 手机横竖屏自适应</p><p style="margin:8px 0 0;color:#ffe18a;font-size:12px;font-weight:800;letter-spacing:1px">制作者：刘家佑</p>
 </div></div>
 <div class="overlay hidden" id="upgrade"><div class="panel"><div class="logo">✨</div><h1>细胞进化！</h1><p class="sub">选择一项强化，本关技能会在下一关重置。</p><div class="choices" id="choices"></div><button class="btn secondary" id="reroll">🔄 刷新技能（本回合1次）</button><p class="sub" id="rerollNote">每个回合可以刷新一次升级选项</p></div></div>
 <div class="overlay hidden" id="pausePanel"><div class="panel"><div class="logo">⏸️</div><h1>暂停</h1><button class="btn" id="resume">继续战斗</button><button class="btn secondary" id="toHome">返回主页</button></div></div>
@@ -199,7 +199,7 @@ function warnAttack(from,count=1){
   // The slime is visibly thrown upward first. The red landing marker appears after the toss.
   const slime=new THREE.Mesh(new THREE.SphereGeometry(.27,16,12),new THREE.MeshStandardMaterial({color:0x63f5b5,emissive:0x19b77c,emissiveIntensity:1.6,roughness:.22}));
   slime.position.set(from.x,.6,from.z);slime.scale.set(1.05,.8,1.05);arena.add(slime);
-  warnings.push({mesh:null,slime,fromX:from.x,fromZ:from.z,x:tx,z:tz,t:0,phase:'up',r:1.0,done:false,tracking:from.type==='slime'});
+  warnings.push({mesh:null,slime,fromX:from.x,fromZ:from.z,x:tx,z:tz,t:0,phase:'up',r:1.0,done:false,tracking:false});
  }
 }
 function shootSlime(fromX,fromZ,targetX,targetZ){
@@ -226,8 +226,6 @@ function update(dt){elapsed+=dt;roundClock+=dt;spawnClock-=dt;fireClock-=dt;dash
  for(let w of warnings){
   w.t+=dt;
   if(w.phase==='up'){
-   // Slime-cell projectiles keep adjusting their target to follow the hero while being tossed upward.
-   if(w.tracking){w.x=THREE.MathUtils.clamp(player.x,-11.8,11.8);w.z=THREE.MathUtils.clamp(player.z,-11.8,11.8)}
    // A short rising arc from the attacking cell.
    const u=Math.min(1,w.t/.48);
    w.slime.position.set(w.fromX+(w.x-w.fromX)*u*.35,.6+Math.sin(u*Math.PI/2)*3.1,w.fromZ+(w.z-w.fromZ)*u*.35);
@@ -238,7 +236,6 @@ function update(dt){elapsed+=dt;roundClock+=dt;spawnClock-=dt;fireClock-=dt;dash
     w.mesh.rotation.x=-Math.PI/2;w.mesh.position.set(w.x,-.105,w.z);arena.add(w.mesh);
    }
   }else if(w.phase==='mark'){
-   if(w.tracking){w.x=THREE.MathUtils.clamp(player.x,-11.8,11.8);w.z=THREE.MathUtils.clamp(player.z,-11.8,11.8);w.mesh.position.set(w.x,-.105,w.z)}
    w.mesh.material.opacity=.28+Math.sin(w.t*19)*.16;
    if(w.t>=.62){
     arena.remove(w.mesh);w.mesh=null;w.phase='fall';w.t=0;
