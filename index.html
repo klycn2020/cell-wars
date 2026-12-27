@@ -1,277 +1,152 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#17142d">
-<title>细胞特攻队 V1.06</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#17132d"><title>细胞特攻队 3D V2.00</title>
 <style>
-:root{--ink:#f8f7ff;--muted:#c7c3df;--gold:#ffe17b;--pink:#ff78ae;--cyan:#7deaff}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17142d;color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC",sans-serif;touch-action:none}
-canvas{display:block;width:100vw;height:100dvh;background:#211b3d}
-.hud{position:fixed;top:env(safe-area-inset-top,8px);left:10px;right:10px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;z-index:2}
-.pill{background:#17142ddd;border:1px solid #ffffff25;border-radius:13px;padding:7px 10px;font-size:12px;backdrop-filter:blur(8px);box-shadow:0 4px 16px #0003}
-.pill strong{font-size:15px}.bar{height:6px;background:#ffffff25;border-radius:9px;overflow:hidden;margin-top:4px;min-width:74px}.bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#69e8b1,#b5ffad)}
-#tip{position:fixed;top:76px;left:50%;transform:translateX(-50%);background:#17142ddd;border:1px solid #ffffff2a;padding:7px 12px;border-radius:18px;font-size:11px;white-space:nowrap;pointer-events:none;z-index:2}
-.bottom{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:13px;right:13px;display:flex;justify-content:space-between;align-items:end;pointer-events:none;z-index:3}
-.joy{width:112px;height:112px;border-radius:50%;background:#ffffff18;border:2px solid #ffffff55;position:relative;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 22px #fff1}
-.stick{width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,#fff,#a9d9f5);border:2px solid #fff;position:absolute;left:31px;top:31px;box-shadow:0 3px 12px #0008}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17132d;color:#fff;font-family:system-ui,-apple-system,"PingFang SC",sans-serif;touch-action:none}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;top:env(safe-area-inset-top,7px);left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;z-index:2;pointer-events:none}
+.pill{background:#17142ddd;border:1px solid #ffffff35;border-radius:12px;padding:6px 9px;font-size:11px;backdrop-filter:blur(8px);min-width:85px}
+.pill strong{font-size:14px}.bar{height:5px;background:#ffffff28;border-radius:8px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5be7b0,#ffe17b)}
+#hint{position:fixed;top:75px;left:50%;transform:translateX(-50%);z-index:2;background:#17142ddd;border:1px solid #ffffff35;border-radius:20px;padding:6px 11px;font-size:11px;white-space:nowrap;pointer-events:none}
+#pause{position:fixed;right:10px;top:112px;z-index:3;border:1px solid #ffffff55;border-radius:11px;background:#17142ddd;color:#fff;padding:7px 10px}
+.controls{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;justify-content:space-between;align-items:end;z-index:3;pointer-events:none}
+.joy{width:104px;height:104px;border-radius:50%;background:#ffffff20;border:2px solid #ffffff65;position:relative;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 20px #fff2}
+.stick{width:42px;height:42px;border-radius:50%;background:linear-gradient(145deg,#fff,#a8d9ef);position:absolute;left:29px;top:29px;border:2px solid #fff;box-shadow:0 3px 12px #0008}
 .actions{display:flex;gap:9px;align-items:end;pointer-events:auto}
-.action{border:1px solid #ffffff80;border-radius:50%;width:66px;height:66px;background:linear-gradient(145deg,#b56bff,#7138c8);color:white;font-weight:900;font-size:12px;box-shadow:0 5px 16px #0007;touch-action:manipulation}
-.action.alt{width:55px;height:55px;background:linear-gradient(145deg,#46d9e9,#2478a7);font-size:11px}
-.action small{display:block;font-size:9px;font-weight:700;margin-top:1px}.action:active,.btn:active,.choice:active{transform:scale(.96)}
-.overlay{position:fixed;inset:0;background:#100d20d9;display:flex;align-items:center;justify-content:center;padding:18px;z-index:5;overflow:auto}
-.panel{width:min(460px,100%);max-height:94dvh;overflow:auto;background:linear-gradient(155deg,#49366c,#211c3c 72%);border:1px solid #ffffff35;border-radius:25px;padding:22px;text-align:center;box-shadow:0 22px 70px #000b}
-.logo{font-size:58px;filter:drop-shadow(0 8px 14px #0007)}h1{margin:3px 0 7px;font-size:29px;letter-spacing:1px}.sub{color:#d8d1ef;line-height:1.6;font-size:13px;margin:8px 0 16px}
-.btn{border:0;border-radius:14px;background:linear-gradient(135deg,#ffe98b,#ffb84e);color:#33234a;padding:13px 22px;font-weight:950;font-size:16px;margin:5px;box-shadow:0 5px 0 #b97537}
-.btn.small{font-size:13px;padding:9px 14px}
-.badges{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:12px 0}.badge{background:#ffffff16;border:1px solid #ffffff25;border-radius:30px;padding:6px 10px;font-size:11px;color:#eee8ff}
-.cards{display:grid;gap:9px;margin-top:15px}.choice{background:linear-gradient(120deg,#ffffff20,#ffffff0d);border:1px solid #ffffff45;border-radius:15px;padding:12px;color:#fff;text-align:left;font-size:13px;display:flex;gap:10px;align-items:center;width:100%}.choice .ico{font-size:27px;width:38px;text-align:center}.choice b{display:block;color:#ffe18a;margin-bottom:3px;font-size:14px}.choice span{color:#e3def3}
+.act{width:67px;height:67px;border-radius:50%;border:1px solid #ffffff90;background:linear-gradient(145deg,#bd75ff,#6535b6);color:white;font-weight:900;font-size:11px;box-shadow:0 5px 16px #0008;touch-action:manipulation}
+.act.dash{width:57px;height:57px;background:linear-gradient(145deg,#4de3ed,#2478a7)}
+.act:disabled{filter:grayscale(.8);opacity:.7}
+.overlay{position:fixed;inset:0;z-index:5;background:#100d20d9;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.panel{width:min(470px,100%);max-height:94dvh;overflow:auto;background:linear-gradient(155deg,#49366c,#211c3c 75%);border:1px solid #ffffff40;border-radius:24px;padding:20px;text-align:center;box-shadow:0 20px 70px #000a}
+.logo{font-size:52px}h1{margin:2px 0 5px;font-size:27px}.sub{font-size:13px;line-height:1.55;color:#ded8f1}
+.btn{border:0;border-radius:14px;background:linear-gradient(135deg,#ffe98b,#ffb84e);color:#33234a;padding:12px 19px;font-size:15px;font-weight:950;margin:5px;box-shadow:0 4px 0 #b97537}
+.btn.secondary{background:#ffffff1c;color:#fff;border:1px solid #ffffff45;box-shadow:none}
+.levels{display:grid;gap:9px;margin:14px 0}
+.level{display:flex;align-items:center;gap:12px;text-align:left;width:100%;border:1px solid #ffffff40;border-radius:15px;padding:10px;background:#ffffff12;color:white}
+.level .emoji{font-size:29px;width:42px}.level b{display:block;color:#ffe18a}.level small{color:#ddd7ed}
+.choices{display:grid;gap:9px}.choice{display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border-radius:14px;border:1px solid #ffffff45;background:#ffffff17;color:#fff}
+.choice b{display:block;color:#ffe18a}.choice span{font-size:12px;color:#e3def3}
 .hidden{display:none!important}
-#pause{position:fixed;right:12px;top:72px;z-index:3;border:1px solid #ffffff40;border-radius:12px;background:#17142ddd;color:white;padding:7px 10px}
-.toast{position:fixed;left:50%;top:27%;transform:translate(-50%,-50%);background:#17142de8;border:1px solid #ffffff40;border-radius:20px;padding:10px 16px;font-weight:800;z-index:4;pointer-events:none;opacity:0;transition:opacity .2s}
-@media(min-width:760px){.bottom{max-width:720px;left:50%;right:auto;width:calc(100% - 32px);transform:translateX(-50%)}.joy{width:125px;height:125px}.stick{left:37px;top:37px}}
-
-/* V1.02 responsive portrait / landscape layout */
-@media (orientation: portrait) {
-  .hud { left: 8px; right: 8px; gap: 5px; }
-  .pill { padding: 6px 8px; font-size: 11px; }
-  .pill strong { font-size: 14px; }
-  #tip { top: 78px; max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis; }
-  .bottom { left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); }
-}
-@media (orientation: landscape) {
-  .hud { left: 12px; right: 12px; gap: 8px; }
-  .pill { padding: 5px 10px; font-size: 11px; }
-  .pill strong { font-size: 14px; }
-  .bar { height: 5px; }
-  #tip { top: 55px; font-size: 10px; padding: 5px 10px; }
-  #pause { top: 54px; right: 12px; padding: 5px 9px; font-size: 11px; }
-  .bottom {
-    left: 16px; right: 16px;
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 7px);
-    align-items: end;
-  }
-  .joy { width: 88px; height: 88px; }
-  .stick { width: 38px; height: 38px; left: 23px; top: 23px; }
-  .action { width: 56px; height: 56px; font-size: 11px; }
-  .action.alt { width: 47px; height: 47px; font-size: 10px; }
-}
-@media (orientation: landscape) and (max-height: 420px) {
-  .hud { top: 4px; }
-  .pill { padding: 3px 7px; font-size: 10px; }
-  .pill strong { font-size: 12px; }
-  #tip { top: 43px; }
-  #pause { top: 43px; }
-  .joy { width: 76px; height: 76px; }
-  .stick { width: 34px; height: 34px; left: 19px; top: 19px; }
-  .action { width: 49px; height: 49px; }
-  .action.alt { width: 42px; height: 42px; }
-  .bottom { bottom: calc(env(safe-area-inset-bottom, 0px) + 4px); }
-}
-
+@media(orientation:landscape){.hud{top:5px}.pill{padding:4px 8px}.hint{top:49px}.controls{bottom:5px}.joy{width:82px;height:82px}.stick{left:20px;top:20px;width:38px;height:38px}.act{width:57px;height:57px}.act.dash{width:49px;height:49px}#hint{top:52px}}
+@media(max-height:420px) and (orientation:landscape){.pill{font-size:10px;padding:3px 6px}.pill strong{font-size:12px}.joy{width:70px;height:70px}.stick{left:16px;top:16px}.act{width:48px;height:48px}.act.dash{width:42px;height:42px}#pause{top:43px}}
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
+<canvas id="scene"></canvas>
 <div class="hud">
- <div class="pill">🧬 <strong>细胞特攻队</strong><div>等级 <b id="lv">1</b> · 波次 <b id="wave">1</b></div><div class="bar"><i id="xpbar"></i></div><div style="font-size:10px;color:#ffe7a0;margin-top:2px">能量 <span id="xpcount">0/5</span></div></div>
- <div class="pill">❤️ <strong id="hp">100</strong><div>⭐ 得分 <b id="score">0</b></div></div>
- <div class="pill">⏱ <strong id="clock">0:00</strong><div>🏆 最佳 <b id="best">0</b></div></div>
+ <div class="pill">🧬 <strong>细胞特攻队 3D</strong><div id="levelName">第一关</div><div class="bar"><i id="xpbar"></i></div><div>能量 <b id="xp">0/5</b> · LV <b id="lv">1</b></div></div>
+ <div class="pill">❤️ <strong id="hp">100</strong><div>回合 <b id="round">1/7</b></div><div>⭐ <b id="score">0</b></div></div>
+ <div class="pill">⏱ <strong id="clock">0:00</strong><div id="objective">击败病毒</div></div>
 </div>
-<div id="tip">收集黄色能量球升级：达到进度条目标后选择一项进化</div>
-<button id="soundToggle" style="position:fixed;right:12px;top:112px;z-index:3;border:1px solid #ffffff40;border-radius:12px;background:#17142ddd;color:white;padding:7px 10px">🔊 音效</button><button id="pause" class="hidden">Ⅱ 暂停</button>
-<div class="bottom">
+<div id="hint">摇杆移动 · 自动攻击 · 收集能量进化</div>
+<button id="pause" class="hidden">Ⅱ 暂停</button>
+<div class="controls">
  <div class="joy" id="joy"><div class="stick" id="stick"></div></div>
- <div class="actions"><button class="action alt" id="dash">⚡<br>冲刺 <small id="dashCd">就绪</small></button><button class="action" id="burst">💥<br>爆发 <small id="burstCd">就绪</small></button></div>
+ <div class="actions"><button class="act dash" id="dash">⚡<br><small>冲刺 2s</small></button><button class="act" id="burst">💥<br><small>爆发 4s</small></button></div>
 </div>
-<div class="toast" id="toast"></div>
-<div class="overlay" id="start"><div class="panel">
- <div class="logo">🧬</div><h1>细胞特攻队</h1><div style="color:#ffe18a;font-weight:900">ARCADE SURVIVOR · V1.08</div>
- <p class="sub">选择关卡，挑战不同的微观世界！<br>收集能量、进化技能，躲避敌人的特殊攻击。</p>
- <div class="badges"><span class="badge">🎮 三大关卡</span><span class="badge">📱 手机触屏</span><span class="badge">✨ 随机升级</span></div>
- <p class="sub">操作：左侧移动 · 自动攻击 · 冲刺躲避 · 能量爆发清场</p>
- <div class="cards" id="levelSelect">
- <button class="choice" data-level="1"><div class="ico">🩸</div><div><b>第一关：血液战场</b><span>7回合 · 第7回合 Boss · 当前经典关卡</span></div></button>
- <button class="choice" data-level="2"><div class="ico">🦠</div><div><b>第二关：肠道迷宫</b><span>9回合 · 黏液投掷细胞 · 精英细胞守关</span></div></button>
- <button class="choice" data-level="3"><div class="ico">☣️</div><div><b>第三关：肠道核心</b><span>12回合 · 多重黏液 Boss · 最终挑战</span></div></button>
+<div class="overlay" id="home"><div class="panel">
+ <div class="logo">🧬</div><h1>细胞特攻队 3D</h1><div style="color:#ffe18a;font-weight:900">CELL WARS · V2.00</div>
+ <p class="sub">欢迎来到立体微观战场！选择关卡，操控细胞，收集能量并完成挑战。</p>
+ <div class="levels">
+  <button class="level" data-level="1"><span class="emoji">🩸</span><span><b>第一关：血液战场</b><small>7回合 · 第7回合 Boss</small></span></button>
+  <button class="level" data-level="2"><span class="emoji">🫧</span><span><b>第二关：肠道迷宫</b><small>9回合 · 第9回合精英细胞</small></span></button>
+  <button class="level" data-level="3"><span class="emoji">🧫</span><span><b>第三关：肠道核心</b><small>12回合 · 第12回合多重黏液 Boss</small></span></button>
  </div>
- <button class="btn" id="startBtn">进入所选关卡 ▶</button>
- <div class="sub" style="font-size:11px;margin-bottom:0">V1.08精英细胞 · Boss触手优化 · 技能冷却</div>
- </div></div>
-<div class="overlay hidden" id="upgrade"><div class="panel"><div class="logo">✨</div><h1>细胞进化！</h1><p class="sub">选一个强化，打造你的战斗流派。</p><div class="cards" id="choices"></div></div></div>
-<div class="overlay hidden" id="pausePanel"><div class="panel"><div class="logo">⏸️</div><h1>暂停一下</h1><p class="sub">休息好再继续战斗！</p><button class="btn" id="resume">继续战斗</button><button class="btn small" id="quit">结束本局</button></div></div>
-<div class="overlay hidden" id="end"><div class="panel"><div class="logo" id="endIcon">🏆</div><h1 id="endTitle">挑战完成！</h1><p class="sub" id="endText"></p><div class="badges" id="resultBadges"></div><button class="btn" id="again">再玩一次 ↻</button><button class="btn small" id="home">返回首页</button></div></div>
+ <p class="sub">3D斜45°视角 · 手机横竖屏自适应 · 单机试玩</p>
+</div></div>
+<div class="overlay hidden" id="upgrade"><div class="panel"><div class="logo">✨</div><h1>细胞进化！</h1><p class="sub">选择一项强化，本关技能会在下一关重置。</p><div class="choices" id="choices"></div></div></div>
+<div class="overlay hidden" id="pausePanel"><div class="panel"><div class="logo">⏸️</div><h1>暂停</h1><button class="btn" id="resume">继续战斗</button><button class="btn secondary" id="toHome">返回主页</button></div></div>
+<div class="overlay hidden" id="result"><div class="panel"><div class="logo" id="resultIcon">🏆</div><h1 id="resultTitle">关卡完成！</h1><p class="sub" id="resultText"></p><button class="btn" id="next">返回关卡选择</button><button class="btn secondary" id="retry">重玩本关</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 (()=>{
-const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');
-// V1.06: generated sound effects with Web Audio; no external audio files required.
-let audioCtx=null, soundOn=true, masterGain=null;
-function initAudio(){
- try{
-  if(!audioCtx){
-   const AC=window.AudioContext||window.webkitAudioContext;
-   if(!AC)return;
-   audioCtx=new AC();
-   masterGain=audioCtx.createGain();
-   masterGain.gain.value=.24;
-   masterGain.connect(audioCtx.destination);
-  }
-  if(audioCtx.state==='suspended')audioCtx.resume();
- }catch(e){}
-}
-function tone(freq,duration=.09,type='sine',volume=.25,slide=0){
- if(!soundOn)return;
- initAudio();if(!audioCtx||!masterGain)return;
- const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
- osc.type=type;osc.frequency.setValueAtTime(Math.max(35,freq),now);
- if(slide)osc.frequency.exponentialRampToValueAtTime(Math.max(35,freq+slide),now+duration);
- gain.gain.setValueAtTime(.0001,now);
- gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),now+.012);
- gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
- osc.connect(gain);gain.connect(masterGain);osc.start(now);osc.stop(now+duration+.025);
-}
-function noise(duration=.12,volume=.16,filter=900){
- if(!soundOn)return;
- initAudio();if(!audioCtx||!masterGain)return;
- const len=Math.max(1,Math.floor(audioCtx.sampleRate*duration));
- const buffer=audioCtx.createBuffer(1,len,audioCtx.sampleRate),data=buffer.getChannelData(0);
- for(let i=0;i<len;i++)data[i]=Math.random()*2-1;
- const src=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain(),now=audioCtx.currentTime;
- src.buffer=buffer;f.type='lowpass';f.frequency.value=filter;
- g.gain.setValueAtTime(volume,now);g.gain.exponentialRampToValueAtTime(.0001,now+duration);
- src.connect(f);f.connect(g);g.connect(masterGain);src.start(now);src.stop(now+duration);
-}
-const SFX={
- start(){tone(440,.12,'triangle',.2,180);setTimeout(()=>tone(660,.18,'triangle',.2,180),100)},
- shoot(){tone(720,.045,'square',.045,-260)},
- pickup(){tone(660,.08,'sine',.14,280);setTimeout(()=>tone(990,.09,'sine',.11,220),55)},
- level(){tone(523,.13,'triangle',.22,100);setTimeout(()=>tone(659,.13,'triangle',.22,100),100);setTimeout(()=>tone(784,.2,'triangle',.24,180),200)},
- dash(){noise(.13,.12,1500);tone(240,.13,'sawtooth',.1,420)},
- burst(){tone(130,.35,'sawtooth',.22,560);noise(.28,.18,1200)},
- hit(){tone(180,.07,'square',.1,-70)},
- enemy(){noise(.09,.09,700);tone(250,.1,'triangle',.08,-110)},
- boss(){tone(95,.5,'sawtooth',.2,-45);setTimeout(()=>tone(75,.55,'sawtooth',.18,-35),180)},
- win(){[523,659,784,1046].forEach((n,i)=>setTimeout(()=>tone(n,.22,'triangle',.2,90),i*140))},
- lose(){tone(330,.25,'triangle',.18,-100);setTimeout(()=>tone(220,.4,'triangle',.18,-120),220)},
- click(){tone(500,.05,'sine',.09,80)}
-};
-$('soundToggle').onclick=()=>{soundOn=!soundOn;$('soundToggle').textContent=soundOn?'🔊 音效':'🔇 静音';if(soundOn){initAudio();SFX.click()}};
-
-let W=innerWidth,H=innerHeight,D=1,raf=0,state='menu',last=0,elapsed=0,score=0,hp=100,level=1,xp=0,nextXp=7,wave=1;
-let selectedStage=1, stage=1, maxWaves=7, bossEnabled=true, gooShots=[], eliteSpawned=false;
-let player={x:W/2,y:H/2,r:17},enemies=[],bullets=[],orbs=[],particles=[],texts=[],boss=null;
-let joy={x:0,y:0},keys={},fireTimer=0,spawnTimer=0,dashCD=0,burstCD=0,invuln=0;
-let stats={speed:2.7,damage:1,rate:520,shots:1,magnet:105,burstPower:1};
-let best=Number(localStorage.getItem('cellwars_best')||0);
-$('best').textContent=best;
-function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*D;canvas.height=H*D;ctx.setTransform(D,0,0,D,0,0);if(state==='menu'){player.x=W/2;player.y=H/2}}
-addEventListener('resize',resize);resize();
-function hud(){$('lv').textContent=level;$('wave').textContent=wave+'/'+maxWaves;$('hp').textContent=Math.max(0,Math.ceil(hp));$('score').textContent=score;$('clock').textContent=Math.floor(elapsed/60)+':'+String(Math.floor(elapsed%60)).padStart(2,'0');$('xpbar').style.width=(xp/nextXp*100)+'%';$('xpcount').textContent=xp+'/'+nextXp;$('dashCd').textContent=dashCD>0?dashCD.toFixed(1)+'s':'就绪';$('burstCd').textContent=burstCD>0?burstCD.toFixed(1)+'s':'就绪'}
-function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.opacity=0,1000)}
-function reset(){stage=selectedStage;maxWaves=stage===1?7:stage===2?9:12;bossEnabled=stage!==2;gooShots=[];eliteSpawned=false;elapsed=0;score=0;hp=100;level=1;xp=0;nextXp=5;wave=1;stats={speed:2.7,damage:1,rate:520,shots:1,magnet:105,burstPower:1};enemies=[];bullets=[];orbs=[];particles=[];texts=[];boss=null;spawnTimer=0;fireTimer=0;dashCD=0;burstCD=0;invuln=0;player={x:W/2,y:H/2,r:17};hud()}
+const $=id=>document.getElementById(id), canvas=$('scene');
+if(!window.THREE){$('home').querySelector('.sub').textContent='3D引擎加载失败，请检查网络后刷新页面。';return}
+const THREE=window.THREE;
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#211a3b');scene.fog=new THREE.Fog('#211a3b',22,48);
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,100);camera.position.set(0,13,15);camera.lookAt(0,0,0);
+scene.add(new THREE.HemisphereLight(0xc6dfff,0x44304f,2.0));
+const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(-7,13,8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
+const fill=new THREE.PointLight(0x8c72ff,35,30);fill.position.set(5,6,-5);scene.add(fill);
+const world=new THREE.Group();scene.add(world);
+const floorMat=new THREE.MeshStandardMaterial({color:0x643d75,roughness:.86});
+const floor=new THREE.Mesh(new THREE.CylinderGeometry(11.8,11.8,.55,64),floorMat);floor.position.y=-.45;floor.receiveShadow=true;world.add(floor);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(11.25,.12,8,100),new THREE.MeshStandardMaterial({color:0xff9acb,emissive:0x6b214d,emissiveIntensity:.7}));ring.rotation.x=Math.PI/2;ring.position.y=-.12;world.add(ring);
+const grid=new THREE.GridHelper(22,22,0xd18ac2,0x9863a4);grid.position.y=-.16;world.add(grid);
+const decor=[];
+for(let i=0;i<38;i++){let a=i*2.399,r=rand(4,10.5),geo=new THREE.SphereGeometry(rand(.12,.38),10,8),mat=new THREE.MeshStandardMaterial({color:i%2?0x9b5b9c:0xd36b9f,transparent:true,opacity:.48,roughness:.6});let m=new THREE.Mesh(geo,mat);m.position.set(Math.cos(a)*r,-.05,Math.sin(a)*r);m.scale.y=rand(.5,1.7);world.add(m);decor.push(m)}
+const arena=new THREE.Group();scene.add(arena);
+let player,enemies=[],shots=[],enemyShots=[],orbs=[],warnings=[],particles=[],boss=null,elite=null;
+let state='menu',selectedLevel=1,round=1,maxRounds=7,elapsed=0,roundClock=0,spawnClock=0,score=0,hp=100,xp=0,nextXP=5,lv=1,joy={x:0,y:0},keys={},last=0,fireClock=0,dashCD=0,burstCD=0,invuln=0,upgradeStats;
+const defaults=()=>({speed:5.4,damage:1,rate:.48,shots:1,magnet:2.3,burst:1});
 function rand(a,b){return a+Math.random()*(b-a)}
-function addText(x,y,t,c='#fff'){texts.push({x,y,t,c,life:48})}
-function spawnEnemy(){let a=rand(0,Math.PI*2),dist=Math.max(W,H)*.62,x=player.x+Math.cos(a)*dist,y=player.y+Math.sin(a)*dist;let r=Math.random(),type=(stage>=2&&r>.78)?'slime':r<.57?'germ':r<.84?'runner':'tank';let e={x,y,type,hit:0};if(type==='germ')Object.assign(e,{r:12,hp:2.5+wave*.85,speed:rand(.75,1.05)+wave*.025,color:'#7de0a5',value:10});if(type==='runner')Object.assign(e,{r:9,hp:2+wave*.55,speed:1.55+wave*.025,color:'#ffcf70',value:15});if(type==='tank')Object.assign(e,{r:19,hp:7+wave*1.65,speed:.48+wave*.012,color:'#b58aff',value:25});
-if(type==='slime')Object.assign(e,{r:15,hp:5+wave*1.25,speed:.55+wave*.012,color:'#68d6a4',value:30,throwTimer:rand(1.4,2.8),warn:0,aimX:0,aimY:0});
-if(stage===3&&wave===12)e.hp+=2;
-enemies.push(e)}
-function spawnElite(){
- if(eliteSpawned)return;
- eliteSpawned=true;
- let a=rand(0,Math.PI*2),dist=Math.max(W,H)*.58;
- let x=Math.max(35,Math.min(W-35,player.x+Math.cos(a)*dist));
- let y=Math.max(95,Math.min(H-45,player.y+Math.sin(a)*dist));
- enemies.push({x,y,type:'elite',r:25,hp:115,maxHp:115,speed:.62,color:'#ff8b65',value:180,hit:0});
- SFX.boss();toast('⚠️ 第九回合：精英细胞出现！击败它即可通关！');
-}
-function nearest(){let t=null,bd=Infinity;for(const e of enemies){let d=(e.x-player.x)**2+(e.y-player.y)**2;if(d<bd){bd=d;t=e}}if(boss){let d=(boss.x-player.x)**2+(boss.y-player.y)**2;if(d<bd)t=boss}return t}
-function shoot(){let t=nearest();if(!t)return;let a=Math.atan2(t.y-player.y,t.x-player.x);for(let i=0;i<stats.shots;i++){let ang=a+(i-(stats.shots-1)/2)*.18;bullets.push({x:player.x,y:player.y,vx:Math.cos(ang)*6.3,vy:Math.sin(ang)*6.3,r:5,life:65})}SFX.shoot()}
-function burst(){if(state!=='play'||burstCD>0)return;SFX.burst();burstCD=4;let radius=155;for(const e of enemies){if(Math.hypot(e.x-player.x,e.y-player.y)<radius){e.hp-=7*stats.burstPower;e.hit=7}}if(boss&&Math.hypot(boss.x-player.x,boss.y-player.y)<radius+35)boss.hp-=12*stats.burstPower;for(let i=0;i<38;i++){let a=i/38*Math.PI*2;particles.push({x:player.x,y:player.y,vx:Math.cos(a)*rand(2,5),vy:Math.sin(a)*rand(2,5),life:24,color:'#7deaff'})}addText(player.x,player.y-35,'能量爆发！','#8ff1ff')}
-function dash(){if(state!=='play'||dashCD>0)return;SFX.dash();dashCD=2;let vx=joy.x,vy=joy.y;if(!vx&&!vy){let t=nearest();if(t){vx=player.x-t.x;vy=player.y-t.y}else{vx=0;vy=-1}}let m=Math.hypot(vx,vy)||1;player.x=Math.max(20,Math.min(W-20,player.x+vx/m*115));player.y=Math.max(70,Math.min(H-25,player.y+vy/m*115));invuln=.45;for(let i=0;i<12;i++)particles.push({x:player.x,y:player.y,vx:rand(-2,2),vy:rand(-2,2),life:18,color:'#7deaff'})}
-$('burst').onclick=burst;$('dash').onclick=dash;
-const upgrades=[
- {icon:'⚡',name:'高速分裂',desc:'攻击速度提升 22%',apply:()=>stats.rate*=.78},
- {icon:'🔫',name:'DNA机关连发',desc:'连续快速发射能量弹，射速大幅提升',apply:()=>stats.rate=Math.max(110,stats.rate*.62)},
- {icon:'💥',name:'强化弹芯',desc:'能量弹伤害 +1',apply:()=>stats.damage++},
- {icon:'🧬',name:'双重 DNA',desc:'额外发射一颗能量弹',apply:()=>stats.shots=Math.min(4,stats.shots+1)},
- {icon:'💚',name:'再生细胞膜',desc:'立即恢复 35 点生命',apply:()=>hp=Math.min(100,hp+35)},
- {icon:'🧲',name:'磁力受体',desc:'更远距离吸收能量球',apply:()=>stats.magnet+=65},
- {icon:'🏃',name:'迅捷细胞',desc:'移动速度提升 16%',apply:()=>stats.speed*=1.16},
- {icon:'🌟',name:'能量核心',desc:'能量爆发伤害提升',apply:()=>stats.burstPower+=.55}
-];
-function levelUp(){SFX.level();state='upgrade';$('upgrade').classList.remove('hidden');let pool=[...upgrades].sort(()=>Math.random()-.5).slice(0,3);$('choices').innerHTML='';pool.forEach(o=>{let b=document.createElement('button');b.className='choice';b.innerHTML=`<div class="ico">${o.icon}</div><div><b>${o.name}</b><span>${o.desc}</span></div>`;b.onclick=()=>{o.apply();$('upgrade').classList.add('hidden');state='play';toast('进化完成！');hud();last=performance.now();requestAnimationFrame(loop)};$('choices').appendChild(b)})}
-function addXP(n){
- xp+=n;
- if(xp>=nextXp){
-   xp-=nextXp;
-   level++;
-   nextXp=Math.ceil(nextXp*1.18);
-   levelUp();
-   return true;
- }
- return false;
-}
-function makeBoss(){SFX.boss();let hpBase=stage===3?230:145;boss={x:W/2,y:-55,r:stage===3?42:34,hp:hpBase+wave*18,max:hpBase+wave*18,speed:stage===3?.72:.58,attack:0};toast(stage===3?'⚠️ 第十二回合：肠道黏液巨兽来了！':'⚠️ 最终回合：Boss 来袭！')}
-function end(win){if(win)SFX.win();else SFX.lose();state='end';$('pause').classList.add('hidden');$('end').classList.remove('hidden');$('endIcon').textContent=win?'🏆':'💫';$('endTitle').textContent=win?(stage===2?'第2关通关！肠道清理完成！':'Boss 击败！你拯救了细胞世界！'):'细胞能量耗尽';$('endText').textContent=`第${stage}关 · ${wave}/${maxWaves}回合 · 得分 ${score} · 等级 ${level} · 生存 ${Math.floor(elapsed)}秒`;let old=best;if(score>best){best=score;localStorage.setItem('cellwars_best',best);$('best').textContent=best} $('resultBadges').innerHTML=`<span class="badge">⭐ ${score} 分</span><span class="badge">🧬 LV.${level}</span><span class="badge">${score>old?'🎉 新纪录！':'🏆 最佳 '+best}</span>`}
-function start(){initAudio();SFX.start();reset();state='play';$('start').classList.add('hidden');$('end').classList.add('hidden');$('pause').classList.remove('hidden');$('tip').textContent=(stage===1?'血液战场':stage===2?'肠道迷宫：第9回合击败精英细胞通关':'肠道核心')+' · 收集能量进化 · 自动攻击';last=performance.now();requestAnimationFrame(loop)}
-document.querySelectorAll('#levelSelect [data-level]').forEach(b=>b.addEventListener('click',()=>{selectedStage=Number(b.dataset.level);document.querySelectorAll('#levelSelect [data-level]').forEach(x=>x.style.borderColor=x===b?'#ffe17b':'#ffffff45');toast('已选择第 '+selectedStage+' 关')}));
-$('startBtn').onclick=start;$('again').onclick=start;$('home').onclick=()=>{state='menu';$('end').classList.add('hidden');$('start').classList.remove('hidden');$('pause').classList.add('hidden')};
+function mat(color,emissive=0x000000){return new THREE.MeshStandardMaterial({color,roughness:.42,metalness:.08,emissive,emissiveIntensity:.35})}
+function makeCell(color,r=.55){let g=new THREE.Group();let body=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),mat(color));body.scale.set(1,1.08,.92);body.castShadow=true;g.add(body);
+ let nucleus=new THREE.Mesh(new THREE.SphereGeometry(r*.35,16,12),mat(0x8bd9ff,0x245d88));nucleus.position.set(0,.12,-.08);g.add(nucleus);
+ let eyeMat=new THREE.MeshStandardMaterial({color:0x261d3c});for(let x of [-.18,.18]){let e=new THREE.Mesh(new THREE.SphereGeometry(r*.075,10,8),eyeMat);e.position.set(x,r*.18,r*.78);g.add(e)}
+ return g}
+function makePlayer(){player={mesh:makeCell(0xe9fbff,.58),x:0,z:0,r:.58};player.mesh.position.set(0,.38,0);arena.add(player.mesh);player.mesh.castShadow=true}
+function clearGroup(g){while(g.children.length){let o=g.children.pop();if(o.geometry)o.geometry.dispose();if(o.material&&!Array.isArray(o.material))o.material.dispose()}}
+function setTheme(){floorMat.color.set(selectedLevel===1?0x713c69:selectedLevel===2?0x8a5269:0x4d345e);scene.background.set(selectedLevel===1?0x211a3b:selectedLevel===2?0x39213d:0x17162e);scene.fog.color.copy(scene.background);ring.material.color.set(selectedLevel===1?0xff9acb:selectedLevel===2?0x9cf0c9:0xb18cff);$('levelName').textContent=['','第一关·血液战场','第二关·肠道迷宫','第三关·肠道核心'][selectedLevel];}
+function reset(level){selectedLevel=level;maxRounds=level===1?7:level===2?9:12;round=1;elapsed=0;roundClock=0;spawnClock=0;score=0;hp=100;xp=0;nextXP=5;lv=1;upgradeStats=defaults();enemies=[];shots=[];enemyShots=[];orbs=[];warnings=[];particles=[];boss=null;elite=null;dashCD=0;burstCD=0;invuln=0;
+ for(let a of [arena]){while(a.children.length){let o=a.children[a.children.length-1];a.remove(o);if(o.traverse)o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material&&!Array.isArray(n.material))n.material.dispose()})}}
+ setTheme();makePlayer();updateHUD();$('home').classList.add('hidden');$('result').classList.add('hidden');$('pause').classList.remove('hidden');state='play';last=performance.now();requestAnimationFrame(loop)}
+function updateHUD(){$('hp').textContent=Math.max(0,Math.ceil(hp));$('round').textContent=round+'/'+maxRounds;$('score').textContent=score;$('lv').textContent=lv;$('xp').textContent=xp+'/'+nextXP;$('xpbar').style.width=(xp/nextXP*100)+'%';$('clock').textContent=Math.floor(elapsed/60)+':'+String(Math.floor(elapsed%60)).padStart(2,'0');$('objective').textContent=selectedLevel===2?'击败第9回合精英':selectedLevel===3?'击败第12回合Boss':'击败第7回合Boss';$('dash').innerHTML=dashCD>0?'⚡<br><small>'+dashCD.toFixed(1)+'s</small>':'⚡<br><small>冲刺</small>';$('burst').innerHTML=burstCD>0?'💥<br><small>'+burstCD.toFixed(1)+'s</small>':'💥<br><small>爆发</small>'}
+function spawnEnemy(type){let a=rand(0,Math.PI*2),d=rand(9.2,10.5),x=Math.cos(a)*d,z=Math.sin(a)*d;let t=type||(['germ','runner','tank','slime'][Math.floor(Math.random()*(selectedLevel===1?3:4))]);let cfg={germ:[0x70df9a,.42,3+round*.7,.95,10],runner:[0xffc36c,.34,2+round*.55,1.55,15],tank:[0xa889ed,.68,8+round*1.5,.55,25],slime:[0x62e0d1,.48,4+round,.65,20]}[t];let mesh=makeCell(cfg[0],cfg[1]);mesh.position.set(x,cfg[1],z);arena.add(mesh);let e={type,mesh,x,z,r:cfg[1],hp:cfg[2],max:cfg[2],speed:cfg[3],value:cfg[4],shot:rand(1.8,3.2),hit:0};enemies.push(e)}
+function makeBar(parent,y,color=0xff5577){let bg=new THREE.Mesh(new THREE.BoxGeometry(1.2,.09,.06),new THREE.MeshBasicMaterial({color:0x261b38}));bg.position.set(0,y,0);parent.add(bg);let fg=new THREE.Mesh(new THREE.BoxGeometry(1.16,.065,.07),new THREE.MeshBasicMaterial({color}));fg.position.set(0,y+.012,.04);parent.add(fg);return {bg,fg}}
+function makeElite(){let mesh=makeCell(0xff914f,1.02);mesh.position.set(0,1.02,-7);arena.add(mesh);let bar=makeBar(mesh,1.45,0xff4e61);elite={mesh,x:0,z:-7,r:1.02,hp:145,max:145,speed:.55,bar};}
+function makeBoss(){let mesh=makeCell(0x9e65e8,1.45);mesh.position.set(0,1.45,-7);arena.add(mesh);let tentacles=[];for(let i=0;i<6;i++){let t=new THREE.Mesh(new THREE.CylinderGeometry(.09,.2,1.65,10),mat(0x8b54cf));let a=i/6*Math.PI*2;t.position.set(Math.cos(a)*1.25,.3,Math.sin(a)*1.25);t.rotation.z=Math.cos(a)*.75;t.rotation.x=Math.sin(a)*.75;mesh.add(t);tentacles.push(t)}let bar=makeBar(mesh,2.0,0xff4e61);boss={mesh,x:0,z:-7,r:1.45,hp:selectedLevel===1?135:210,max:selectedLevel===1?135:210,speed:.42,bar,shot:1.8,tentacles}}
+function updateBar(obj){obj.bar.fg.scale.x=Math.max(.001,obj.hp/obj.max);obj.bar.fg.position.x=-.58*(1-obj.hp/obj.max)}
+function nearest(){let all=[...enemies];if(elite)all.push(elite);if(boss)all.push(boss);let target=null,dist=1e9;for(let e of all){let d=(e.x-player.x)**2+(e.z-player.z)**2;if(d<dist){dist=d;target=e}}return target}
+function shoot(){let t=nearest();if(!t)return;let dx=t.x-player.x,dz=t.z-player.z,l=Math.hypot(dx,dz)||1;for(let i=0;i<upgradeStats.shots;i++){let off=(i-(upgradeStats.shots-1)/2)*.14,ang=Math.atan2(dz,dx)+off;let m=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),new THREE.MeshStandardMaterial({color:0x80f3ff,emissive:0x20b8ff,emissiveIntensity:1.8}));m.position.set(player.x,.55,player.z);arena.add(m);shots.push({mesh:m,x:player.x,z:player.z,vx:Math.cos(ang)*11,vz:Math.sin(ang)*11,life:1.8})}}
+function makeOrb(x,z){let m=new THREE.Mesh(new THREE.IcosahedronGeometry(.19,1),new THREE.MeshStandardMaterial({color:0xffdf63,emissive:0xe6a900,emissiveIntensity:1.2}));m.position.set(x,.3,z);arena.add(m);orbs.push({mesh:m,x,z})}
+function addXP(){xp++;if(xp>=nextXP){xp-=nextXP;lv++;nextXP=Math.ceil(nextXP*1.22);showUpgrade()}}
+const upgrades=[['⚡','高速分裂','射击间隔缩短',()=>upgradeStats.rate*=.78],['🔫','DNA机关连发','额外增加一颗连发能量弹',()=>upgradeStats.shots=Math.min(4,upgradeStats.shots+1)],['💥','强化弹芯','攻击伤害 +1',()=>upgradeStats.damage++],['💚','再生细胞膜','恢复35点生命',()=>hp=Math.min(100,hp+35)],['🧲','磁力受体','能量球吸收范围增加',()=>upgradeStats.magnet+=1.2],['🏃','迅捷细胞','移动速度提升18%',()=>upgradeStats.speed*=1.18],['🌟','能量核心','爆发伤害提升',()=>upgradeStats.burst*=1.5]];
+function showUpgrade(){state='upgrade';$('upgrade').classList.remove('hidden');let pool=[...upgrades].sort(()=>Math.random()-.5).slice(0,3);$('choices').innerHTML='';pool.forEach(u=>{let b=document.createElement('button');b.className='choice';b.innerHTML='<strong style="font-size:27px">'+u[0]+'</strong><span><b>'+u[1]+'</b>'+u[2]+'</span>';b.onclick=()=>{u[3]();$('upgrade').classList.add('hidden');state='play';last=performance.now();requestAnimationFrame(loop);updateHUD()};$('choices').append(b)});updateHUD()}
+function dash(){if(state!=='play'||dashCD>0)return;let x=joy.x,z=joy.y;if(Math.hypot(x,z)<.1){let t=nearest();if(t){x=player.x-t.x;z=player.z-t.z}else z= -1}let l=Math.hypot(x,z)||1;player.x=THREE.MathUtils.clamp(player.x+x/l*2.6,-10.3,10.3);player.z=THREE.MathUtils.clamp(player.z+z/l*2.6,-10.3,10.3);player.mesh.position.set(player.x,.4,player.z);dashCD=2;invuln=.48;updateHUD()}
+function burst(){if(state!=='play'||burstCD>0)return;burstCD=4;for(let e of [...enemies,...(elite?[elite]:[]),...(boss?[boss]:[])])if(Math.hypot(e.x-player.x,e.z-player.z)<4.3)e.hp-=13*upgradeStats.burst;let ringFx=new THREE.Mesh(new THREE.TorusGeometry(2.3,.09,8,48),new THREE.MeshBasicMaterial({color:0x78efff,transparent:true,opacity:.9}));ringFx.rotation.x=Math.PI/2;ringFx.position.set(player.x,.25,player.z);arena.add(ringFx);particles.push({mesh:ringFx,life:.45,expand:true});}
+function warnAttack(from,count=1){for(let i=0;i<count;i++){let ang=Math.atan2(player.z-from.z,player.x-from.x)+(count>1?(i-(count-1)/2)*.32:0),dist=rand(2.4,4.2),x=THREE.MathUtils.clamp(player.x+Math.cos(ang)*dist,-9,9),z=THREE.MathUtils.clamp(player.z+Math.sin(ang)*dist,-9,9);let m=new THREE.Mesh(new THREE.CircleGeometry(.9,28),new THREE.MeshBasicMaterial({color:0xff334f,transparent:true,opacity:.28,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set(x,-.12,z);arena.add(m);warnings.push({mesh:m,x,z,t:.85,r:.9})}}
+function shootSlime(from){let dx=player.x-from.x,dz=player.z-from.z,l=Math.hypot(dx,dz)||1;let m=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),new THREE.MeshStandardMaterial({color:0x6ff5bf,emissive:0x1cae83,emissiveIntensity:1}));m.position.set(from.x,.45,from.z);arena.add(m);enemyShots.push({mesh:m,x:from.x,z:from.z,vx:dx/l*5,vz:dz/l*5,life:2.5})}
+function removeEnemy(e){arena.remove(e.mesh);makeOrb(e.x,e.z);score+=e.value}
+function finish(win){state='result';$('pause').classList.add('hidden');$('result').classList.remove('hidden');$('resultIcon').textContent=win?'🏆':'💫';$('resultTitle').textContent=win?'关卡完成！':'细胞能量耗尽';$('resultText').textContent=(win?'你成功完成了':'本次挑战结束')+' · '+$('levelName').textContent+' · 得分 '+score+' · 等级 '+lv;$('next').textContent=win?'返回关卡选择':'返回关卡选择'}
+function update(dt){elapsed+=dt;roundClock+=dt;spawnClock-=dt;fireClock-=dt;dashCD=Math.max(0,dashCD-dt);burstCD=Math.max(0,burstCD-dt);invuln=Math.max(0,invuln-dt);
+ let vx=joy.x, vz=joy.y;if(keys.ArrowLeft||keys.a)vx=-1;if(keys.ArrowRight||keys.d)vx=1;if(keys.ArrowUp||keys.w)vz=-1;if(keys.ArrowDown||keys.s)vz=1;let len=Math.hypot(vx,vz)||1;player.x=THREE.MathUtils.clamp(player.x+vx/len*upgradeStats.speed*dt,-10.3,10.3);player.z=THREE.MathUtils.clamp(player.z+vz/len*upgradeStats.speed*dt,-10.3,10.3);player.mesh.position.set(player.x,.4,player.z);player.mesh.rotation.z=-vx*.18;player.mesh.rotation.x=vz*.12;
+ if(fireClock<=0){shoot();fireClock=upgradeStats.rate}
+ if(round<maxRounds&&roundClock>12){round++;roundClock=0;spawnClock=0;for(let i=0;i<round+1;i++)spawnEnemy();$('hint').textContent='第 '+round+' 回合 · 敌人正在增强！'}
+ if(spawnClock<=0&&round<maxRounds){spawnEnemy();spawnClock=Math.max(.65,1.8-round*.07)}
+ if(round===maxRounds&&!boss&&!elite){if(selectedLevel===2){makeElite()}else{makeBoss()}}
+ for(let e of enemies){let dx=player.x-e.x,dz=player.z-e.z,d=Math.hypot(dx,dz)||1;e.x+=dx/d*e.speed*dt;e.z+=dz/d*e.speed*dt;e.mesh.position.set(e.x,e.r,e.z);e.mesh.rotation.y+=dt*.7;if(e.type==='slime'){e.shot-=dt;if(e.shot<=0){warnAttack(e,1);e.shot=3.5}}if(d<e.r+player.r&&!invuln){hp-=12*dt}}
+ for(let e of [elite,boss].filter(Boolean)){let dx=player.x-e.x,dz=player.z-e.z,d=Math.hypot(dx,dz)||1;e.x+=dx/d*e.speed*dt;e.z+=dz/d*e.speed*dt;e.mesh.position.set(e.x,e.r,e.z);e.mesh.rotation.y+=dt*.3;if(d<e.r+player.r&&!invuln)hp-=22*dt;e.shot=(e.shot||1.5)-dt;if(e.shot<=0){warnAttack(e,boss?5:1);e.shot=boss?2.7:2.5}updateBar(e)}
+ for(let b of shots){b.x+=b.vx*dt;b.z+=b.vz*dt;b.life-=dt;b.mesh.position.set(b.x,.55,b.z);let targets=[...enemies,...(elite?[elite]:[]),...(boss?[boss]:[])];for(let e of targets){if(Math.hypot(e.x-b.x,e.z-b.z)<e.r+.18){e.hp-=upgradeStats.damage;b.life=0;break}}}
+ shots=shots.filter(b=>{if(b.life<=0){arena.remove(b.mesh);return false}return true});
+ let alive=[];for(let e of enemies){if(e.hp<=0){removeEnemy(e)}else alive.push(e)}enemies=alive;
+ for(let e of [elite,boss].filter(Boolean)){if(e.hp<=0){arena.remove(e.mesh);score+=selectedLevel===2?350:500;if(e===elite)elite=null;else boss=null;finish(true);return}}
+ for(let o of orbs){let d=Math.hypot(player.x-o.x,player.z-o.z);if(d<upgradeStats.magnet){o.x+=(player.x-o.x)*.12;o.z+=(player.z-o.z)*.12;o.mesh.position.set(o.x,.3,o.z)}o.mesh.rotation.y+=dt*2;if(d<player.r+.25){arena.remove(o.mesh);o.got=true;score+=2;addXP()}}orbs=orbs.filter(o=>!o.got);
+ for(let w of warnings){w.t-=dt;w.mesh.material.opacity=.25+Math.sin(w.t*18)*.12;if(w.t<=0){if(Math.hypot(player.x-w.x,player.z-w.z)<w.r+.45&&!invuln)hp-=16;arena.remove(w.mesh);w.done=true}}warnings=warnings.filter(w=>!w.done);
+ for(let b of enemyShots){b.x+=b.vx*dt;b.z+=b.vz*dt;b.life-=dt;b.mesh.position.set(b.x,.45,b.z);if(Math.hypot(player.x-b.x,player.z-b.z)<.65&&!invuln){hp-=9;b.life=0}}enemyShots=enemyShots.filter(b=>{if(b.life<=0){arena.remove(b.mesh);return false}return true});
+ for(let p of particles){p.life-=dt;if(p.expand){p.mesh.scale.setScalar(1+(0.9-p.life)*4);p.mesh.material.opacity=Math.max(0,p.life*2)}}particles=particles.filter(p=>{if(p.life<=0){arena.remove(p.mesh);return false}return true});
+ if(hp<=0){finish(false);return}camera.position.x+=(player.x-camera.position.x)*dt*2;camera.position.z+=(player.z+15-camera.position.z)*dt*2;camera.lookAt(player.x,0,player.z);updateHUD()}
+function render(){renderer.render(scene,camera)}
+function loop(now){if(state!=='play')return;let dt=Math.min((now-last)/1000,.04);last=now;update(dt);render();if(state==='play')requestAnimationFrame(loop)}
 function pause(){if(state!=='play')return;state='pause';$('pausePanel').classList.remove('hidden')}
-$('pause').onclick=pause;$('resume').onclick=()=>{$('pausePanel').classList.add('hidden');state='play';last=performance.now();requestAnimationFrame(loop)};$('quit').onclick=()=>{state='end';$('pausePanel').classList.add('hidden');end(false)};
-function drawBg(){ctx.fillStyle=stage===1?'#211b3d':stage===2?'#38233a':'#30203b';ctx.fillRect(0,0,W,H);let ox=player.x%58,oy=player.y%58;ctx.strokeStyle='#ffffff0a';ctx.lineWidth=1;for(let x=-58;x<W+58;x+=58){ctx.beginPath();ctx.moveTo(x-ox,0);ctx.lineTo(x-ox,H);ctx.stroke()}for(let y=-58;y<H+58;y+=58){ctx.beginPath();ctx.moveTo(0,y-oy);ctx.lineTo(W,y-oy);ctx.stroke()}if(stage>=2){for(let i=0;i<18;i++){let x=(i*91+player.x*.08)%W,y=(i*67+player.y*.06)%H;ctx.fillStyle=stage===2?'#e98bb018':'#ff9b9b18';ctx.beginPath();ctx.ellipse(x,y,22,9,Math.sin(i)*.6,0,Math.PI*2);ctx.fill()}}
-for(let i=0;i<36;i++){let x=((i*137-player.x*.15)%W+W)%W,y=((i*83-player.y*.15)%H+H)%H;ctx.fillStyle='#f6a9d018';ctx.beginPath();ctx.arc(x,y,2+i%4,0,7);ctx.fill()}}
-function blob(x,y,r,color,eyes=true){ctx.save();ctx.shadowBlur=14;ctx.shadowColor=color;let g=ctx.createRadialGradient(x-r*.35,y-r*.4,2,x,y,r);g.addColorStop(0,'#ffffff');g.addColorStop(.22,color);g.addColorStop(1,color);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore();if(eyes){ctx.fillStyle='#30203f';ctx.beginPath();ctx.arc(x-r*.27,y-r*.1,Math.max(2,r*.13),0,7);ctx.arc(x+r*.27,y-r*.1,Math.max(2,r*.13),0,7);ctx.fill();ctx.strokeStyle='#30203f';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y+r*.12,r*.2,.15,Math.PI-.15);ctx.stroke()}}
-function draw(){drawBg();
-for(const e of enemies){if(e.type==='slime'&&e.warn>0){ctx.save();ctx.strokeStyle='#ff3030';ctx.fillStyle='#ff303022';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.aimX,e.aimY,30,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore()}}
-for(const g of gooShots)blob(g.x,g.y,g.r,'#74e7a2',false);
-for(const o of orbs)blob(o.x,o.y,5,'#ffe17b',false);for(const e of enemies){blob(e.x,e.y,e.r,e.hit?'#fff':e.color);if(e.type==='tank'){ctx.strokeStyle='#ffffff80';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,e.r+4,0,7);ctx.stroke()}if(e.type==='elite'){ctx.save();ctx.textAlign='center';ctx.font='bold 11px system-ui';ctx.fillStyle='#fff';ctx.fillText('精英细胞',e.x,e.y-e.r-18);ctx.fillStyle='#281a35';ctx.fillRect(e.x-31,e.y-e.r-12,62,6);ctx.fillStyle='#ff6b62';ctx.fillRect(e.x-31,e.y-e.r-12,62*Math.max(0,e.hp/e.maxHp),6);ctx.strokeStyle='#ffffffaa';ctx.strokeRect(e.x-31,e.y-e.r-12,62,6);ctx.restore()}}if(boss){
- // V1.08: shorter visible tendrils around the intestinal boss.
- ctx.save();ctx.strokeStyle='#bd83ed';ctx.lineWidth=7;ctx.lineCap='round';
- for(let ti=0;ti<8;ti++){let ta=ti*Math.PI/4;ctx.beginPath();ctx.moveTo(boss.x+Math.cos(ta)*(boss.r-5),boss.y+Math.sin(ta)*(boss.r-5));ctx.lineTo(boss.x+Math.cos(ta)*(boss.r+13),boss.y+Math.sin(ta)*(boss.r+13));ctx.stroke()}
- ctx.restore();blob(boss.x,boss.y,boss.r,'#a65ce4');ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('病毒首领',boss.x,boss.y-boss.r-15);ctx.fillStyle='#291b3b';ctx.fillRect(boss.x-42,boss.y-boss.r-9,84,6);ctx.fillStyle='#ff6e9f';ctx.fillRect(boss.x-42,boss.y-boss.r-9,84*Math.max(0,boss.hp/boss.max),6)}for(const b of bullets)blob(b.x,b.y,b.r,'#7deaff',false);for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/24);blob(p.x,p.y,2.5,p.color,false);ctx.globalAlpha=1}for(const t of texts){ctx.globalAlpha=Math.min(1,t.life/18);ctx.fillStyle=t.c;ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText(t.t,t.x,t.y);ctx.globalAlpha=1}blob(player.x,player.y,player.r,'#f5fbff');ctx.strokeStyle=invuln>0?'#7deaff':'#a9efff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(player.x,player.y,player.r+6,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(0,hp/100));ctx.stroke()}
-function loop(now){if(state!=='play')return;let dt=Math.min((now-last)/16.67,2);last=now;let sec=dt/60;elapsed+=sec;burstCD=Math.max(0,burstCD-sec);dashCD=Math.max(0,dashCD-sec);invuln=Math.max(0,invuln-sec);
-let vx=joy.x,vy=joy.y;if(keys.ArrowLeft||keys.a)vx=-1;if(keys.ArrowRight||keys.d)vx=1;if(keys.ArrowUp||keys.w)vy=-1;if(keys.ArrowDown||keys.s)vy=1;let m=Math.hypot(vx,vy)||1;player.x=Math.max(18,Math.min(W-18,player.x+vx/m*stats.speed*dt));player.y=Math.max(65,Math.min(H-24,player.y+vy/m*stats.speed*dt));
-fireTimer-=dt*16.67;if(fireTimer<=0){shoot();fireTimer=stats.rate}spawnTimer-=dt;if(spawnTimer<=0&&!boss&&!(stage===2&&wave>=9)){spawnEnemy();spawnTimer=Math.max(17,53-elapsed*.25)}
-let newWave=Math.min(maxWaves,Math.floor(elapsed/15)+1);if(newWave!==wave){wave=newWave;toast('第 '+wave+' / '+maxWaves+' 回合：敌人变强了！');SFX.level()}
-if(stage===2&&wave>=9&&!eliteSpawned)spawnElite();
-if(bossEnabled&&wave>=maxWaves&&!boss)makeBoss();
-for(const e of enemies){
- let a=Math.atan2(player.y-e.y,player.x-e.x),d=Math.hypot(player.x-e.x,player.y-e.y);
- if(e.type==='slime'){
-   if(e.warn>0){e.warn-=sec;if(e.warn<=0){let aa=Math.atan2(e.aimY-e.y,e.aimX-e.x);gooShots.push({x:e.x,y:e.y,vx:Math.cos(aa)*2.3,vy:Math.sin(aa)*2.3,r:9,life:100,enemy:true});}}
-   else {e.x+=Math.cos(a)*e.speed*dt*.55;e.y+=Math.sin(a)*e.speed*dt*.55;e.throwTimer-=sec;if(e.throwTimer<=0){e.warn=.85;e.aimX=player.x;e.aimY=player.y;e.throwTimer=rand(2.3,3.5);}}
- } else {e.x+=Math.cos(a)*e.speed*dt;e.y+=Math.sin(a)*e.speed*dt;}
- if(d<e.r+player.r&&!invuln){hp-=(e.type==='elite'?.9:.28)*dt;e.x-=Math.cos(a)*1.5*dt;e.y-=Math.sin(a)*1.5*dt}
- e.hit=Math.max(0,e.hit-dt)
-}
-if(boss){let a=Math.atan2(player.y-boss.y,player.x-boss.x),d=Math.hypot(player.x-boss.x,player.y-boss.y);boss.x+=Math.cos(a)*boss.speed*dt;boss.y+=Math.sin(a)*boss.speed*dt;if(d<boss.r+player.r&&!invuln)hp-=.42*dt;boss.attack-=dt;if(boss.attack<=0){boss.attack=stage===3?1.8:2.6;if(stage===3){let base=Math.atan2(player.y-boss.y,player.x-boss.x);for(let i=-2;i<=2;i++){let a=base+i*.22;gooShots.push({x:boss.x,y:boss.y,vx:Math.cos(a)*2.7,vy:Math.sin(a)*2.7,r:10,life:105,enemy:true})}}else{for(let i=0;i<8;i++){let aa=i*Math.PI/4;bullets.push({x:boss.x,y:boss.y,vx:Math.cos(aa)*2.5,vy:Math.sin(aa)*2.5,r:6,life:85,enemy:true})}}}}
-for(const b of bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.enemy){if(Math.hypot(player.x-b.x,player.y-b.y)<player.r+b.r&&!invuln){hp-=8;b.life=0}}else{for(const e of enemies){if(Math.hypot(e.x-b.x,e.y-b.y)<e.r+b.r){e.hp-=stats.damage;b.life=0;e.hit=5;SFX.hit();break}}if(boss&&Math.hypot(boss.x-b.x,boss.y-b.y)<boss.r+b.r){boss.hp-=stats.damage;b.life=0;SFX.hit()}}}
-bullets=bullets.filter(b=>b.life>0);
-for(const g of gooShots){g.x+=g.vx*dt;g.y+=g.vy*dt;g.life-=dt;if(Math.hypot(player.x-g.x,player.y-g.y)<player.r+g.r&&!invuln){hp-=stage===3?11:8;g.life=0;SFX.hit()}}
-gooShots=gooShots.filter(g=>g.life>0);
-let remain=[];let eliteDefeated=false;for(const e of enemies){if(e.hp<=0){score+=e.value;if(e.type==='elite')eliteDefeated=true;orbs.push({x:e.x,y:e.y,got:false});addText(e.x,e.y-12,'+'+e.value,'#ffe17b');for(let i=0;i<5;i++)particles.push({x:e.x,y:e.y,vx:rand(-3,3),vy:rand(-3,3),life:20,color:e.color})}else remain.push(e)}enemies=remain;if(stage===2&&eliteDefeated){score+=350;end(true);return}
-if(boss&&boss.hp<=0){score+=500;end(true);return}
-
-let leveledThisFrame=false;
-for(const o of orbs){
- let d=Math.hypot(player.x-o.x,player.y-o.y);
- if(d<stats.magnet){o.x+=(player.x-o.x)*.12;o.y+=(player.y-o.y)*.12}
- if(d<player.r+5+4){
-   o.got=true;score+=2;SFX.pickup();
-   if(addXP(1)){leveledThisFrame=true;toast('✨ 升级啦！选择一项进化');}
- }
-}
-orbs=orbs.filter(o=>!o.got);
-if(leveledThisFrame){hud();draw();return;}
-for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}particles=particles.filter(p=>p.life>0);for(const t of texts){t.y-=.5*dt;t.life-=dt}texts=texts.filter(t=>t.life>0);
-if(hp<=0){end(false);return}hud();draw();requestAnimationFrame(loop)}
-// joystick: pointer events work for touch and mouse
-const joyEl=$('joy'),stick=$('stick');let pointer=null;
-function joyMove(e){let r=joyEl.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=38;if(len>max){dx=dx/len*max;dy=dy/len*max}joy.x=dx/max;joy.y=dy/max;stick.style.transform=`translate(${dx}px,${dy}px)`}
-joyEl.addEventListener('pointerdown',e=>{pointer=e.pointerId;joyEl.setPointerCapture(pointer);joyMove(e)});joyEl.addEventListener('pointermove',e=>{if(e.pointerId===pointer)joyMove(e)});function joyEnd(e){if(e.pointerId===pointer){pointer=null;joy.x=joy.y=0;stick.style.transform='translate(0,0)'}}joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
-addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '){e.preventDefault();burst()}if(e.key==='Shift')dash()});addEventListener('keyup',e=>keys[e.key]=false);
-draw();hud();
+$('pause').onclick=pause;$('resume').onclick=()=>{$('pausePanel').classList.add('hidden');state='play';last=performance.now();requestAnimationFrame(loop)};
+$('toHome').onclick=()=>{state='menu';$('pausePanel').classList.add('hidden');$('pause').classList.add('hidden');$('home').classList.remove('hidden')};
+$('next').onclick=()=>{state='menu';$('result').classList.add('hidden');$('home').classList.remove('hidden')};
+$('retry').onclick=()=>reset(selectedLevel);
+document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>reset(Number(b.dataset.level)));
+$('dash').onclick=dash;$('burst').onclick=burst;
+let pointer=null;const joyEl=$('joy'),stick=$('stick');
+function joyMove(e){let r=joyEl.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy),m=35;if(l>m){dx=dx/l*m;dy=dy/l*m}joy.x=dx/m;joy.y=dy/m;stick.style.transform=`translate(${dx}px,${dy}px)`}
+joyEl.addEventListener('pointerdown',e=>{pointer=e.pointerId;joyEl.setPointerCapture(pointer);joyMove(e)});joyEl.addEventListener('pointermove',e=>{if(pointer===e.pointerId)joyMove(e)});function joyEnd(e){if(pointer===e.pointerId){pointer=null;joy.x=joy.y=0;stick.style.transform='translate(0,0)'}}joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' ')burst();if(e.key==='Shift')dash()});addEventListener('keyup',e=>keys[e.key]=false);
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}addEventListener('resize',resize);
+function animateMenu(){if(state==='menu'){world.rotation.y+=.0008;renderer.render(scene,camera)}requestAnimationFrame(animateMenu)}animateMenu();updateHUD();
 })();
 </script>
 </body></html>
