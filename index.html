@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#17132d"><title>细胞特攻队 3D V2.00</title>
+<meta name="theme-color" content="#17132d"><title>细胞特攻队 3D V2.04</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17132d;color:#fff;font-family:system-ui,-apple-system,"PingFang SC",sans-serif;touch-action:none}
 #scene{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -47,16 +47,16 @@
  <div class="actions"><button class="act dash" id="dash">⚡<br><small>冲刺 2s</small></button><button class="act" id="burst">💥<br><small>爆发 4s</small></button></div>
 </div>
 <div class="overlay" id="home"><div class="panel">
- <div class="logo">🧬</div><h1>细胞特攻队 3D</h1><div style="color:#ffe18a;font-weight:900">CELL WARS · V2.00</div>
+ <div class="logo">🧬</div><h1>细胞特攻队 3D</h1><div style="color:#ffe18a;font-weight:900">CELL WARS · V2.04</div>
  <p class="sub">欢迎来到立体微观战场！选择关卡，操控细胞，收集能量并完成挑战。</p>
  <div class="levels">
   <button class="level" data-level="1"><span class="emoji">🩸</span><span><b>第一关：血液战场</b><small>7回合 · 第7回合 Boss</small></span></button>
   <button class="level" data-level="2"><span class="emoji">🫧</span><span><b>第二关：肠道迷宫</b><small>9回合 · 第9回合精英细胞</small></span></button>
   <button class="level" data-level="3"><span class="emoji">🧫</span><span><b>第三关：肠道核心</b><small>12回合 · 第12回合多重黏液 Boss</small></span></button>
  </div>
- <p class="sub">3D斜45°视角 · 手机横竖屏自适应 · 单机试玩</p>
+ <p class="sub">V2.04扩大地图 · 保留V2.03全部玩法 · 扩大版3D战场 · 45°俯视 · 手机横竖屏自适应 · 单机试玩</p><p style="margin:8px 0 0;color:#ffe18a;font-size:12px;font-weight:800;letter-spacing:1px">制作者：刘家佑</p>
 </div></div>
-<div class="overlay hidden" id="upgrade"><div class="panel"><div class="logo">✨</div><h1>细胞进化！</h1><p class="sub">选择一项强化，本关技能会在下一关重置。</p><div class="choices" id="choices"></div></div></div>
+<div class="overlay hidden" id="upgrade"><div class="panel"><div class="logo">✨</div><h1>细胞进化！</h1><p class="sub">选择一项强化，本关技能会在下一关重置。</p><div class="choices" id="choices"></div><button class="btn secondary" id="reroll">🔄 刷新技能（本回合1次）</button><p class="sub" id="rerollNote">每个回合可以刷新一次升级选项</p></div></div>
 <div class="overlay hidden" id="pausePanel"><div class="panel"><div class="logo">⏸️</div><h1>暂停</h1><button class="btn" id="resume">继续战斗</button><button class="btn secondary" id="toHome">返回主页</button></div></div>
 <div class="overlay hidden" id="result"><div class="panel"><div class="logo" id="resultIcon">🏆</div><h1 id="resultTitle">关卡完成！</h1><p class="sub" id="resultText"></p><button class="btn" id="next">返回关卡选择</button><button class="btn secondary" id="retry">重玩本关</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -69,69 +69,196 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-const scene=new THREE.Scene();scene.background=new THREE.Color('#211a3b');scene.fog=new THREE.Fog('#211a3b',22,48);
-const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,100);camera.position.set(0,13,15);camera.lookAt(0,0,0);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#211a3b');scene.fog=new THREE.Fog('#211a3b',26,58);
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,100);camera.position.set(0,15.5,18);camera.lookAt(0,0,0);
 scene.add(new THREE.HemisphereLight(0xc6dfff,0x44304f,2.0));
 const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(-7,13,8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
 const fill=new THREE.PointLight(0x8c72ff,35,30);fill.position.set(5,6,-5);scene.add(fill);
 const world=new THREE.Group();scene.add(world);
 const floorMat=new THREE.MeshStandardMaterial({color:0x643d75,roughness:.86});
-const floor=new THREE.Mesh(new THREE.CylinderGeometry(11.8,11.8,.55,64),floorMat);floor.position.y=-.45;floor.receiveShadow=true;world.add(floor);
-const ring=new THREE.Mesh(new THREE.TorusGeometry(11.25,.12,8,100),new THREE.MeshStandardMaterial({color:0xff9acb,emissive:0x6b214d,emissiveIntensity:.7}));ring.rotation.x=Math.PI/2;ring.position.y=-.12;world.add(ring);
-const grid=new THREE.GridHelper(22,22,0xd18ac2,0x9863a4);grid.position.y=-.16;world.add(grid);
+const floor=new THREE.Mesh(new THREE.CylinderGeometry(14.5,14.5,.55,72),floorMat);floor.position.y=-.45;floor.receiveShadow=true;world.add(floor);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(13.9,.12,8,120),new THREE.MeshStandardMaterial({color:0xff9acb,emissive:0x6b214d,emissiveIntensity:.7}));ring.rotation.x=Math.PI/2;ring.position.y=-.12;world.add(ring);
+const grid=new THREE.GridHelper(28,28,0xd18ac2,0x9863a4);grid.position.y=-.16;world.add(grid);
 const decor=[];
-for(let i=0;i<38;i++){let a=i*2.399,r=rand(4,10.5),geo=new THREE.SphereGeometry(rand(.12,.38),10,8),mat=new THREE.MeshStandardMaterial({color:i%2?0x9b5b9c:0xd36b9f,transparent:true,opacity:.48,roughness:.6});let m=new THREE.Mesh(geo,mat);m.position.set(Math.cos(a)*r,-.05,Math.sin(a)*r);m.scale.y=rand(.5,1.7);world.add(m);decor.push(m)}
+for(let i=0;i<38;i++){let a=i*2.399,r=rand(4,13.2),geo=new THREE.SphereGeometry(rand(.12,.38),10,8),mat=new THREE.MeshStandardMaterial({color:i%2?0x9b5b9c:0xd36b9f,transparent:true,opacity:.48,roughness:.6});let m=new THREE.Mesh(geo,mat);m.position.set(Math.cos(a)*r,-.05,Math.sin(a)*r);m.scale.y=rand(.5,1.7);world.add(m);decor.push(m)}
 const arena=new THREE.Group();scene.add(arena);
 let player,enemies=[],shots=[],enemyShots=[],orbs=[],warnings=[],particles=[],boss=null,elite=null;
-let state='menu',selectedLevel=1,round=1,maxRounds=7,elapsed=0,roundClock=0,spawnClock=0,score=0,hp=100,xp=0,nextXP=5,lv=1,joy={x:0,y:0},keys={},last=0,fireClock=0,dashCD=0,burstCD=0,invuln=0,upgradeStats;
-const defaults=()=>({speed:5.4,damage:1,rate:.48,shots:1,magnet:2.3,burst:1});
+let state='menu',selectedLevel=1,round=1,maxRounds=7,elapsed=0,roundClock=0,spawnClock=0,score=0,hp=100,xp=0,nextXP=5,lv=1,joy={x:0,y:0},keys={},last=0,fireClock=0,dashCD=0,burstCD=0,invuln=0,upgradeStats,lastRerollRound=0,currentUpgradePool=[];
+const defaults=()=>({speed:5.4,damage:1,rate:.48,shots:1,split:0,magnet:2.3,burst:1});
 function rand(a,b){return a+Math.random()*(b-a)}
 function mat(color,emissive=0x000000){return new THREE.MeshStandardMaterial({color,roughness:.42,metalness:.08,emissive,emissiveIntensity:.35})}
-function makeCell(color,r=.55){let g=new THREE.Group();let body=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),mat(color));body.scale.set(1,1.08,.92);body.castShadow=true;g.add(body);
- let nucleus=new THREE.Mesh(new THREE.SphereGeometry(r*.35,16,12),mat(0x8bd9ff,0x245d88));nucleus.position.set(0,.12,-.08);g.add(nucleus);
- let eyeMat=new THREE.MeshStandardMaterial({color:0x261d3c});for(let x of [-.18,.18]){let e=new THREE.Mesh(new THREE.SphereGeometry(r*.075,10,8),eyeMat);e.position.set(x,r*.18,r*.78);g.add(e)}
- return g}
+function makeCell(color,r=.55){
+ let g=new THREE.Group();
+ const base=new THREE.Color(color);
+ // Soft, slightly irregular membrane rather than a perfect sphere.
+ let geo=new THREE.IcosahedronGeometry(r,3);
+ const pos=geo.attributes.position;
+ for(let i=0;i<pos.count;i++){
+  const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+  const wobble=1+.055*Math.sin(x*17+y*11)*Math.cos(z*13-y*7)+.025*Math.sin((x+y+z)*25);
+  pos.setXYZ(i,x*wobble,y*wobble,z*wobble);
+ }
+ geo.computeVertexNormals();
+ const membrane=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:base,roughness:.34,metalness:.02,emissive:base.clone().multiplyScalar(.10),emissiveIntensity:.45}));
+ membrane.scale.set(1,1.05,.92);membrane.castShadow=true;membrane.receiveShadow=true;g.add(membrane);
+ // Translucent outer membrane halo
+ const shell=new THREE.Mesh(new THREE.SphereGeometry(r*1.045,20,16),new THREE.MeshBasicMaterial({color:base,transparent:true,opacity:.12,side:THREE.BackSide}));
+ shell.scale.set(1,1.05,.92);g.add(shell);
+ // Nucleus and nucleolus
+ const nucleus=new THREE.Mesh(new THREE.SphereGeometry(r*.34,20,16),new THREE.MeshStandardMaterial({color:0x7cc9f4,roughness:.28,emissive:0x164d78,emissiveIntensity:.55}));
+ nucleus.position.set(-r*.08,r*.08,-r*.12);nucleus.scale.set(1.12,1,.9);nucleus.castShadow=true;g.add(nucleus);
+ const nucleolus=new THREE.Mesh(new THREE.SphereGeometry(r*.12,14,10),new THREE.MeshStandardMaterial({color:0xd9f5ff,emissive:0x4c9bc5,emissiveIntensity:.4}));
+ nucleolus.position.set(-r*.03,r*.11,r*.13);g.add(nucleolus);
+ // Mitochondria: several orange bean-like organelles around the nucleus.
+ for(let i=0;i<3;i++){
+  const a=i*Math.PI*2/3+.35, m=new THREE.Mesh(new THREE.SphereGeometry(r*.105,12,10),new THREE.MeshStandardMaterial({color:0xffad65,roughness:.4,emissive:0x8a3b16,emissiveIntensity:.25}));
+  m.position.set(Math.cos(a)*r*.55,Math.sin(a*1.7)*r*.38,Math.sin(a)*r*.48);m.scale.set(1.7,.72,.8);m.rotation.z=a;g.add(m);
+ }
+ // Membrane bumps / microvilli around the edge, making the silhouette cell-like.
+ for(let i=0;i<14;i++){
+  const a=i/14*Math.PI*2, y=Math.sin(a*3)*r*.22;
+  const nub=new THREE.Mesh(new THREE.SphereGeometry(r*.105,10,8),new THREE.MeshStandardMaterial({color:base.clone().lerp(new THREE.Color(0xffffff),.24),roughness:.4}));
+  nub.position.set(Math.cos(a)*r*.91,y,Math.sin(a)*r*.84);nub.scale.set(1,.72,1);g.add(nub);
+ }
+ // Small surface receptors.
+ for(let i=0;i<9;i++){
+  const a=i*2.4, y=Math.sin(a*1.8)*r*.45;
+  const dot=new THREE.Mesh(new THREE.SphereGeometry(r*.045,8,6),new THREE.MeshStandardMaterial({color:0xf5ffff,emissive:0x6bb5cc,emissiveIntensity:.25}));
+  dot.position.set(Math.cos(a)*r*.91,y,Math.sin(a)*r*.84);g.add(dot);
+ }
+ // Eyes and smile on the front surface.
+ const eyeMat=new THREE.MeshStandardMaterial({color:0x261d3c});
+ for(let x of [-.18,.18]){
+  const e=new THREE.Mesh(new THREE.SphereGeometry(r*.075,10,8),eyeMat);
+  e.position.set(x*r/.55,r*.18,r*.82);g.add(e);
+ }
+ const smile=new THREE.Mesh(new THREE.TorusGeometry(r*.12,r*.018,6,16,Math.PI),new THREE.MeshBasicMaterial({color:0x39253f}));
+ smile.position.set(0,-r*.05,r*.91);smile.rotation.z=Math.PI;g.add(smile);
+ return g;
+}
 function makePlayer(){player={mesh:makeCell(0xe9fbff,.58),x:0,z:0,r:.58};player.mesh.position.set(0,.38,0);arena.add(player.mesh);player.mesh.castShadow=true}
 function clearGroup(g){while(g.children.length){let o=g.children.pop();if(o.geometry)o.geometry.dispose();if(o.material&&!Array.isArray(o.material))o.material.dispose()}}
 function setTheme(){floorMat.color.set(selectedLevel===1?0x713c69:selectedLevel===2?0x8a5269:0x4d345e);scene.background.set(selectedLevel===1?0x211a3b:selectedLevel===2?0x39213d:0x17162e);scene.fog.color.copy(scene.background);ring.material.color.set(selectedLevel===1?0xff9acb:selectedLevel===2?0x9cf0c9:0xb18cff);$('levelName').textContent=['','第一关·血液战场','第二关·肠道迷宫','第三关·肠道核心'][selectedLevel];}
-function reset(level){selectedLevel=level;maxRounds=level===1?7:level===2?9:12;round=1;elapsed=0;roundClock=0;spawnClock=0;score=0;hp=100;xp=0;nextXP=5;lv=1;upgradeStats=defaults();enemies=[];shots=[];enemyShots=[];orbs=[];warnings=[];particles=[];boss=null;elite=null;dashCD=0;burstCD=0;invuln=0;
+function reset(level){selectedLevel=level;maxRounds=level===1?7:level===2?9:12;round=1;elapsed=0;roundClock=0;spawnClock=0;score=0;hp=100;xp=0;nextXP=5;lv=1;upgradeStats=defaults();lastRerollRound=0;currentUpgradePool=[];enemies=[];shots=[];enemyShots=[];orbs=[];warnings=[];particles=[];boss=null;elite=null;dashCD=0;burstCD=0;invuln=0;
  for(let a of [arena]){while(a.children.length){let o=a.children[a.children.length-1];a.remove(o);if(o.traverse)o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material&&!Array.isArray(n.material))n.material.dispose()})}}
  setTheme();makePlayer();updateHUD();$('home').classList.add('hidden');$('result').classList.add('hidden');$('pause').classList.remove('hidden');state='play';last=performance.now();requestAnimationFrame(loop)}
 function updateHUD(){$('hp').textContent=Math.max(0,Math.ceil(hp));$('round').textContent=round+'/'+maxRounds;$('score').textContent=score;$('lv').textContent=lv;$('xp').textContent=xp+'/'+nextXP;$('xpbar').style.width=(xp/nextXP*100)+'%';$('clock').textContent=Math.floor(elapsed/60)+':'+String(Math.floor(elapsed%60)).padStart(2,'0');$('objective').textContent=selectedLevel===2?'击败第9回合精英':selectedLevel===3?'击败第12回合Boss':'击败第7回合Boss';$('dash').innerHTML=dashCD>0?'⚡<br><small>'+dashCD.toFixed(1)+'s</small>':'⚡<br><small>冲刺</small>';$('burst').innerHTML=burstCD>0?'💥<br><small>'+burstCD.toFixed(1)+'s</small>':'💥<br><small>爆发</small>'}
-function spawnEnemy(type){let a=rand(0,Math.PI*2),d=rand(9.2,10.5),x=Math.cos(a)*d,z=Math.sin(a)*d;let t=type||(['germ','runner','tank','slime'][Math.floor(Math.random()*(selectedLevel===1?3:4))]);let cfg={germ:[0x70df9a,.42,3+round*.7,.95,10],runner:[0xffc36c,.34,2+round*.55,1.55,15],tank:[0xa889ed,.68,8+round*1.5,.55,25],slime:[0x62e0d1,.48,4+round,.65,20]}[t];let mesh=makeCell(cfg[0],cfg[1]);mesh.position.set(x,cfg[1],z);arena.add(mesh);let e={type,mesh,x,z,r:cfg[1],hp:cfg[2],max:cfg[2],speed:cfg[3],value:cfg[4],shot:rand(1.8,3.2),hit:0};enemies.push(e)}
+function spawnEnemy(type){let a=rand(0,Math.PI*2),d=rand(11.3,13.0),x=Math.cos(a)*d,z=Math.sin(a)*d;let t=type||(['germ','runner','tank','slime'][Math.floor(Math.random()*(selectedLevel===1?3:4))]);let cfg={germ:[0x70df9a,.42,3+round*.7,.95,10],runner:[0xffc36c,.34,2+round*.55,1.55,15],tank:[0xa889ed,.68,8+round*1.5,.55,25],slime:[0x35d96b,.72,7+round*1.25,.52,25]}[t];let mesh=makeCell(cfg[0],cfg[1]);mesh.position.set(x,cfg[1],z);arena.add(mesh);let e={type:t,mesh,x,z,r:cfg[1],hp:cfg[2],max:cfg[2],speed:cfg[3],value:cfg[4],shot:rand(1.1,1.9),hit:0};enemies.push(e)}
 function makeBar(parent,y,color=0xff5577){let bg=new THREE.Mesh(new THREE.BoxGeometry(1.2,.09,.06),new THREE.MeshBasicMaterial({color:0x261b38}));bg.position.set(0,y,0);parent.add(bg);let fg=new THREE.Mesh(new THREE.BoxGeometry(1.16,.065,.07),new THREE.MeshBasicMaterial({color}));fg.position.set(0,y+.012,.04);parent.add(fg);return {bg,fg}}
 function makeElite(){let mesh=makeCell(0xff914f,1.02);mesh.position.set(0,1.02,-7);arena.add(mesh);let bar=makeBar(mesh,1.45,0xff4e61);elite={mesh,x:0,z:-7,r:1.02,hp:145,max:145,speed:.55,bar};}
 function makeBoss(){let mesh=makeCell(0x9e65e8,1.45);mesh.position.set(0,1.45,-7);arena.add(mesh);let tentacles=[];for(let i=0;i<6;i++){let t=new THREE.Mesh(new THREE.CylinderGeometry(.09,.2,1.65,10),mat(0x8b54cf));let a=i/6*Math.PI*2;t.position.set(Math.cos(a)*1.25,.3,Math.sin(a)*1.25);t.rotation.z=Math.cos(a)*.75;t.rotation.x=Math.sin(a)*.75;mesh.add(t);tentacles.push(t)}let bar=makeBar(mesh,2.0,0xff4e61);boss={mesh,x:0,z:-7,r:1.45,hp:selectedLevel===1?135:210,max:selectedLevel===1?135:210,speed:.42,bar,shot:1.8,tentacles}}
 function updateBar(obj){obj.bar.fg.scale.x=Math.max(.001,obj.hp/obj.max);obj.bar.fg.position.x=-.58*(1-obj.hp/obj.max)}
 function nearest(){let all=[...enemies];if(elite)all.push(elite);if(boss)all.push(boss);let target=null,dist=1e9;for(let e of all){let d=(e.x-player.x)**2+(e.z-player.z)**2;if(d<dist){dist=d;target=e}}return target}
-function shoot(){let t=nearest();if(!t)return;let dx=t.x-player.x,dz=t.z-player.z,l=Math.hypot(dx,dz)||1;for(let i=0;i<upgradeStats.shots;i++){let off=(i-(upgradeStats.shots-1)/2)*.14,ang=Math.atan2(dz,dx)+off;let m=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),new THREE.MeshStandardMaterial({color:0x80f3ff,emissive:0x20b8ff,emissiveIntensity:1.8}));m.position.set(player.x,.55,player.z);arena.add(m);shots.push({mesh:m,x:player.x,z:player.z,vx:Math.cos(ang)*11,vz:Math.sin(ang)*11,life:1.8})}}
+function shoot(){
+ let t=nearest();if(!t)return;
+ let dx=t.x-player.x,dz=t.z-player.z,base=Math.atan2(dz,dx);
+ let count=upgradeStats.shots+upgradeStats.split*2;
+ for(let i=0;i<count;i++){
+  let offset=(i-(count-1)/2)*.13,ang=base+offset;
+  let color=(i>=upgradeStats.shots)?0xb6a0ff:0x80f3ff;
+  let m=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.7}));
+  m.position.set(player.x,.55,player.z);arena.add(m);
+  shots.push({mesh:m,x:player.x,z:player.z,vx:Math.cos(ang)*11,vz:Math.sin(ang)*11,life:1.8});
+ }
+}
 function makeOrb(x,z){let m=new THREE.Mesh(new THREE.IcosahedronGeometry(.19,1),new THREE.MeshStandardMaterial({color:0xffdf63,emissive:0xe6a900,emissiveIntensity:1.2}));m.position.set(x,.3,z);arena.add(m);orbs.push({mesh:m,x,z})}
 function addXP(){xp++;if(xp>=nextXP){xp-=nextXP;lv++;nextXP=Math.ceil(nextXP*1.22);showUpgrade()}}
-const upgrades=[['⚡','高速分裂','射击间隔缩短',()=>upgradeStats.rate*=.78],['🔫','DNA机关连发','额外增加一颗连发能量弹',()=>upgradeStats.shots=Math.min(4,upgradeStats.shots+1)],['💥','强化弹芯','攻击伤害 +1',()=>upgradeStats.damage++],['💚','再生细胞膜','恢复35点生命',()=>hp=Math.min(100,hp+35)],['🧲','磁力受体','能量球吸收范围增加',()=>upgradeStats.magnet+=1.2],['🏃','迅捷细胞','移动速度提升18%',()=>upgradeStats.speed*=1.18],['🌟','能量核心','爆发伤害提升',()=>upgradeStats.burst*=1.5]];
-function showUpgrade(){state='upgrade';$('upgrade').classList.remove('hidden');let pool=[...upgrades].sort(()=>Math.random()-.5).slice(0,3);$('choices').innerHTML='';pool.forEach(u=>{let b=document.createElement('button');b.className='choice';b.innerHTML='<strong style="font-size:27px">'+u[0]+'</strong><span><b>'+u[1]+'</b>'+u[2]+'</span>';b.onclick=()=>{u[3]();$('upgrade').classList.add('hidden');state='play';last=performance.now();requestAnimationFrame(loop);updateHUD()};$('choices').append(b)});updateHUD()}
-function dash(){if(state!=='play'||dashCD>0)return;let x=joy.x,z=joy.y;if(Math.hypot(x,z)<.1){let t=nearest();if(t){x=player.x-t.x;z=player.z-t.z}else z= -1}let l=Math.hypot(x,z)||1;player.x=THREE.MathUtils.clamp(player.x+x/l*2.6,-10.3,10.3);player.z=THREE.MathUtils.clamp(player.z+z/l*2.6,-10.3,10.3);player.mesh.position.set(player.x,.4,player.z);dashCD=2;invuln=.48;updateHUD()}
+const upgrades=[['⚡','高速分裂','射击间隔缩短',()=>upgradeStats.rate*=.78],['🔫','DNA机关枪','射击间隔大幅缩短，形成连续弹幕',()=>upgradeStats.rate=Math.max(.12,upgradeStats.rate*.58)],['🧬','DNA细胞分裂','额外分裂出侧向能量弹，一次攻击覆盖更宽',()=>upgradeStats.split=Math.min(3,upgradeStats.split+1)],['💥','强化弹芯','攻击伤害 +1',()=>upgradeStats.damage++],['💚','再生细胞膜','恢复35点生命',()=>hp=Math.min(100,hp+35)],['🧲','磁力受体','能量球吸收范围增加',()=>upgradeStats.magnet+=1.2],['🏃','迅捷细胞','移动速度提升18%',()=>upgradeStats.speed*=1.18],['🌟','能量核心','爆发伤害提升',()=>upgradeStats.burst*=1.5]];
+function renderUpgradePool(){
+ $('choices').innerHTML='';
+ currentUpgradePool.forEach(u=>{
+  let b=document.createElement('button');b.className='choice';
+  b.innerHTML='<strong style="font-size:27px">'+u[0]+'</strong><span><b>'+u[1]+'</b>'+u[2]+'</span>';
+  b.onclick=()=>{u[3]();$('upgrade').classList.add('hidden');state='play';last=performance.now();requestAnimationFrame(loop);updateHUD()};
+  $('choices').append(b);
+ });
+ const used=lastRerollRound===round;
+ $('reroll').disabled=used;
+ $('reroll').style.opacity=used?'.45':'1';
+ $('rerollNote').textContent=used?'本回合刷新机会已用完，下一回合恢复':'本回合还可以刷新一次升级选项';
+}
+function showUpgrade(){
+ state='upgrade';$('upgrade').classList.remove('hidden');
+ currentUpgradePool=[...upgrades].sort(()=>Math.random()-.5).slice(0,3);
+ renderUpgradePool();updateHUD();
+}
+$('reroll').onclick=()=>{
+ if(state!=='upgrade'||lastRerollRound===round)return;
+ lastRerollRound=round;
+ let pool=[...upgrades].filter(u=>!currentUpgradePool.includes(u));
+ if(pool.length<3)pool=[...upgrades];
+ currentUpgradePool=pool.sort(()=>Math.random()-.5).slice(0,3);
+ renderUpgradePool();
+};
+function dash(){if(state!=='play'||dashCD>0)return;let x=joy.x,z=joy.y;if(Math.hypot(x,z)<.1){let t=nearest();if(t){x=player.x-t.x;z=player.z-t.z}else z= -1}let l=Math.hypot(x,z)||1;player.x=THREE.MathUtils.clamp(player.x+x/l*2.6,-12.8,12.8);player.z=THREE.MathUtils.clamp(player.z+z/l*2.6,-12.8,12.8);player.mesh.position.set(player.x,.4,player.z);dashCD=2;invuln=.48;updateHUD()}
 function burst(){if(state!=='play'||burstCD>0)return;burstCD=4;for(let e of [...enemies,...(elite?[elite]:[]),...(boss?[boss]:[])])if(Math.hypot(e.x-player.x,e.z-player.z)<4.3)e.hp-=13*upgradeStats.burst;let ringFx=new THREE.Mesh(new THREE.TorusGeometry(2.3,.09,8,48),new THREE.MeshBasicMaterial({color:0x78efff,transparent:true,opacity:.9}));ringFx.rotation.x=Math.PI/2;ringFx.position.set(player.x,.25,player.z);arena.add(ringFx);particles.push({mesh:ringFx,life:.45,expand:true});}
-function warnAttack(from,count=1){for(let i=0;i<count;i++){let ang=Math.atan2(player.z-from.z,player.x-from.x)+(count>1?(i-(count-1)/2)*.32:0),dist=rand(2.4,4.2),x=THREE.MathUtils.clamp(player.x+Math.cos(ang)*dist,-9,9),z=THREE.MathUtils.clamp(player.z+Math.sin(ang)*dist,-9,9);let m=new THREE.Mesh(new THREE.CircleGeometry(.9,28),new THREE.MeshBasicMaterial({color:0xff334f,transparent:true,opacity:.28,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set(x,-.12,z);arena.add(m);warnings.push({mesh:m,x,z,t:.85,r:.9})}}
-function shootSlime(from){let dx=player.x-from.x,dz=player.z-from.z,l=Math.hypot(dx,dz)||1;let m=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),new THREE.MeshStandardMaterial({color:0x6ff5bf,emissive:0x1cae83,emissiveIntensity:1}));m.position.set(from.x,.45,from.z);arena.add(m);enemyShots.push({mesh:m,x:from.x,z:from.z,vx:dx/l*5,vz:dz/l*5,life:2.5})}
+function warnAttack(from,count=1){
+ for(let i=0;i<count;i++){
+  const ang=Math.atan2(player.z-from.z,player.x-from.x)+(count>1?(i-(count-1)/2)*.34:0);
+  const dist=rand(2.2,4.4),tx=THREE.MathUtils.clamp(player.x+Math.cos(ang)*dist,-11.8,11.8),tz=THREE.MathUtils.clamp(player.z+Math.sin(ang)*dist,-11.8,11.8);
+  // The slime is visibly thrown upward first. The red landing marker appears after the toss.
+  const slime=new THREE.Mesh(new THREE.SphereGeometry(.27,16,12),new THREE.MeshStandardMaterial({color:0x63f5b5,emissive:0x19b77c,emissiveIntensity:1.6,roughness:.22}));
+  slime.position.set(from.x,.6,from.z);slime.scale.set(1.05,.8,1.05);arena.add(slime);
+  warnings.push({mesh:null,slime,fromX:from.x,fromZ:from.z,x:tx,z:tz,t:0,phase:'up',r:1.0,done:false});
+ }
+}
+function shootSlime(fromX,fromZ,targetX,targetZ){
+ // Kept as a small helper for compatibility: create a visible falling slime.
+ const m=new THREE.Mesh(new THREE.SphereGeometry(.27,16,12),new THREE.MeshStandardMaterial({color:0x63f5b5,emissive:0x19b77c,emissiveIntensity:1.6}));
+ m.position.set(targetX,5.5,targetZ);arena.add(m);
+ warnings.push({mesh:null,slime:m,fromX,targetX,targetZ,x:targetX,z:targetZ,t:0,phase:'fall',r:1.0,done:false});
+}
 function removeEnemy(e){arena.remove(e.mesh);makeOrb(e.x,e.z);score+=e.value}
 function finish(win){state='result';$('pause').classList.add('hidden');$('result').classList.remove('hidden');$('resultIcon').textContent=win?'🏆':'💫';$('resultTitle').textContent=win?'关卡完成！':'细胞能量耗尽';$('resultText').textContent=(win?'你成功完成了':'本次挑战结束')+' · '+$('levelName').textContent+' · 得分 '+score+' · 等级 '+lv;$('next').textContent=win?'返回关卡选择':'返回关卡选择'}
 function update(dt){elapsed+=dt;roundClock+=dt;spawnClock-=dt;fireClock-=dt;dashCD=Math.max(0,dashCD-dt);burstCD=Math.max(0,burstCD-dt);invuln=Math.max(0,invuln-dt);
- let vx=joy.x, vz=joy.y;if(keys.ArrowLeft||keys.a)vx=-1;if(keys.ArrowRight||keys.d)vx=1;if(keys.ArrowUp||keys.w)vz=-1;if(keys.ArrowDown||keys.s)vz=1;let len=Math.hypot(vx,vz)||1;player.x=THREE.MathUtils.clamp(player.x+vx/len*upgradeStats.speed*dt,-10.3,10.3);player.z=THREE.MathUtils.clamp(player.z+vz/len*upgradeStats.speed*dt,-10.3,10.3);player.mesh.position.set(player.x,.4,player.z);player.mesh.rotation.z=-vx*.18;player.mesh.rotation.x=vz*.12;
+ let vx=joy.x, vz=joy.y;if(keys.ArrowLeft||keys.a)vx=-1;if(keys.ArrowRight||keys.d)vx=1;if(keys.ArrowUp||keys.w)vz=-1;if(keys.ArrowDown||keys.s)vz=1;let len=Math.hypot(vx,vz)||1;player.x=THREE.MathUtils.clamp(player.x+vx/len*upgradeStats.speed*dt,-12.8,12.8);player.z=THREE.MathUtils.clamp(player.z+vz/len*upgradeStats.speed*dt,-12.8,12.8);player.mesh.position.set(player.x,.4,player.z);player.mesh.rotation.z=-vx*.18;player.mesh.rotation.x=vz*.12;
  if(fireClock<=0){shoot();fireClock=upgradeStats.rate}
  if(round<maxRounds&&roundClock>12){round++;roundClock=0;spawnClock=0;for(let i=0;i<round+1;i++)spawnEnemy();$('hint').textContent='第 '+round+' 回合 · 敌人正在增强！'}
  if(spawnClock<=0&&round<maxRounds){spawnEnemy();spawnClock=Math.max(.65,1.8-round*.07)}
  if(round===maxRounds&&!boss&&!elite){if(selectedLevel===2){makeElite()}else{makeBoss()}}
- for(let e of enemies){let dx=player.x-e.x,dz=player.z-e.z,d=Math.hypot(dx,dz)||1;e.x+=dx/d*e.speed*dt;e.z+=dz/d*e.speed*dt;e.mesh.position.set(e.x,e.r,e.z);e.mesh.rotation.y+=dt*.7;if(e.type==='slime'){e.shot-=dt;if(e.shot<=0){warnAttack(e,1);e.shot=3.5}}if(d<e.r+player.r&&!invuln){hp-=12*dt}}
+ for(let e of enemies){let dx=player.x-e.x,dz=player.z-e.z,d=Math.hypot(dx,dz)||1;e.x+=dx/d*e.speed*dt;e.z+=dz/d*e.speed*dt;e.mesh.position.set(e.x,e.r,e.z);e.mesh.rotation.y+=dt*.7;if(e.type==='slime'&&selectedLevel!==1){e.shot-=dt;if(e.shot<=0){warnAttack(e,1);e.shot=2.6}}if(d<e.r+player.r&&!invuln){hp-=12*dt}}
  for(let e of [elite,boss].filter(Boolean)){let dx=player.x-e.x,dz=player.z-e.z,d=Math.hypot(dx,dz)||1;e.x+=dx/d*e.speed*dt;e.z+=dz/d*e.speed*dt;e.mesh.position.set(e.x,e.r,e.z);e.mesh.rotation.y+=dt*.3;if(d<e.r+player.r&&!invuln)hp-=22*dt;e.shot=(e.shot||1.5)-dt;if(e.shot<=0){warnAttack(e,boss?5:1);e.shot=boss?2.7:2.5}updateBar(e)}
  for(let b of shots){b.x+=b.vx*dt;b.z+=b.vz*dt;b.life-=dt;b.mesh.position.set(b.x,.55,b.z);let targets=[...enemies,...(elite?[elite]:[]),...(boss?[boss]:[])];for(let e of targets){if(Math.hypot(e.x-b.x,e.z-b.z)<e.r+.18){e.hp-=upgradeStats.damage;b.life=0;break}}}
  shots=shots.filter(b=>{if(b.life<=0){arena.remove(b.mesh);return false}return true});
  let alive=[];for(let e of enemies){if(e.hp<=0){removeEnemy(e)}else alive.push(e)}enemies=alive;
  for(let e of [elite,boss].filter(Boolean)){if(e.hp<=0){arena.remove(e.mesh);score+=selectedLevel===2?350:500;if(e===elite)elite=null;else boss=null;finish(true);return}}
  for(let o of orbs){let d=Math.hypot(player.x-o.x,player.z-o.z);if(d<upgradeStats.magnet){o.x+=(player.x-o.x)*.12;o.z+=(player.z-o.z)*.12;o.mesh.position.set(o.x,.3,o.z)}o.mesh.rotation.y+=dt*2;if(d<player.r+.25){arena.remove(o.mesh);o.got=true;score+=2;addXP()}}orbs=orbs.filter(o=>!o.got);
- for(let w of warnings){w.t-=dt;w.mesh.material.opacity=.25+Math.sin(w.t*18)*.12;if(w.t<=0){if(Math.hypot(player.x-w.x,player.z-w.z)<w.r+.45&&!invuln)hp-=16;arena.remove(w.mesh);w.done=true}}warnings=warnings.filter(w=>!w.done);
+ for(let w of warnings){
+  w.t+=dt;
+  if(w.phase==='up'){
+   // A short rising arc from the attacking cell.
+   const u=Math.min(1,w.t/.48);
+   w.slime.position.set(w.fromX+(w.x-w.fromX)*u*.35,.6+Math.sin(u*Math.PI/2)*3.1,w.fromZ+(w.z-w.fromZ)*u*.35);
+   w.slime.rotation.x+=dt*8;w.slime.rotation.z+=dt*5;
+   if(u>=1){
+    w.phase='mark';w.t=0;
+    w.mesh=new THREE.Mesh(new THREE.CircleGeometry(w.r,32),new THREE.MeshBasicMaterial({color:0xff294c,transparent:true,opacity:.43,side:THREE.DoubleSide}));
+    w.mesh.rotation.x=-Math.PI/2;w.mesh.position.set(w.x,-.105,w.z);arena.add(w.mesh);
+   }
+  }else if(w.phase==='mark'){
+   w.mesh.material.opacity=.28+Math.sin(w.t*19)*.16;
+   if(w.t>=.62){
+    arena.remove(w.mesh);w.mesh=null;w.phase='fall';w.t=0;
+    w.slime.position.set(w.x,5.8,w.z);
+   }
+  }else if(w.phase==='fall'){
+   const u=Math.min(1,w.t/.42);
+   w.slime.position.set(w.x,5.8*(1-u)+.32,w.z);
+   w.slime.scale.set(1+u*.5,1+u*.35,1+u*.5);
+   w.slime.rotation.x+=dt*12;w.slime.rotation.z+=dt*9;
+   if(u>=1){
+    // Impact splash and damage only if the player remains inside the marked landing zone.
+    const splash=new THREE.Mesh(new THREE.TorusGeometry(.72,.11,8,32),new THREE.MeshBasicMaterial({color:0x68ffc0,transparent:true,opacity:.9}));
+    splash.rotation.x=Math.PI/2;splash.position.set(w.x,.08,w.z);arena.add(splash);particles.push({mesh:splash,life:.42,expand:true});
+    if(Math.hypot(player.x-w.x,player.z-w.z)<w.r+.45&&!invuln)hp-=14;
+    arena.remove(w.slime);w.done=true;
+   }
+  }
+ }
+ warnings=warnings.filter(w=>!w.done);
  for(let b of enemyShots){b.x+=b.vx*dt;b.z+=b.vz*dt;b.life-=dt;b.mesh.position.set(b.x,.45,b.z);if(Math.hypot(player.x-b.x,player.z-b.z)<.65&&!invuln){hp-=9;b.life=0}}enemyShots=enemyShots.filter(b=>{if(b.life<=0){arena.remove(b.mesh);return false}return true});
  for(let p of particles){p.life-=dt;if(p.expand){p.mesh.scale.setScalar(1+(0.9-p.life)*4);p.mesh.material.opacity=Math.max(0,p.life*2)}}particles=particles.filter(p=>{if(p.life<=0){arena.remove(p.mesh);return false}return true});
- if(hp<=0){finish(false);return}camera.position.x+=(player.x-camera.position.x)*dt*2;camera.position.z+=(player.z+15-camera.position.z)*dt*2;camera.lookAt(player.x,0,player.z);updateHUD()}
+ if(hp<=0){finish(false);return}camera.position.x+=(player.x-camera.position.x)*dt*2;camera.position.z+=(player.z+18-camera.position.z)*dt*2;camera.lookAt(player.x,0,player.z);updateHUD()}
 function render(){renderer.render(scene,camera)}
 function loop(now){if(state!=='play')return;let dt=Math.min((now-last)/1000,.04);last=now;update(dt);render();if(state==='play')requestAnimationFrame(loop)}
 function pause(){if(state!=='play')return;state='pause';$('pausePanel').classList.remove('hidden')}
